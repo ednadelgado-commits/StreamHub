@@ -27,7 +27,7 @@ export class Inicio {
   inputBusqueda = viewChild<ElementRef<HTMLInputElement>>('inputBusqueda');
 
   plataformas: Plataforma[] = [
-    { nombre: 'Netflix', logo: 'logos/netflix.png', categoria: 'Streaming', precio: 80, tipoCobro: 'por perfil', duracion: '1 mes', capacidad: '5 pantallas', destacado: true },
+    { nombre: 'Netflix', logo: 'logos/netflix.png', categoria: 'Streaming', precio: 80, tipoCobro: 'por perfil', duracion: '1 mes', capacidad: '5 pantallas'},
     { nombre: 'HBO Max', logo: 'logos/hbo.png', categoria: 'Streaming', precio: 50, tipoCobro: 'por perfil', duracion: '1 mes', capacidad: '5 pantallas' },
     { nombre: 'Disney+', logo: 'logos/disney.png', categoria: 'Streaming', precio: 50, tipoCobro: 'por perfil', duracion: '1 mes', capacidad: '5 pantallas' },
     { nombre: 'Apple TV+', logo: 'logos/apple.png', categoria: 'Streaming', precio: 50, tipoCobro: 'por perfil', duracion: '1 mes', capacidad: '4 pantallas' },
@@ -42,11 +42,11 @@ export class Inicio {
   seleccionada = signal<Plataforma | null>(this.plataformas[0]);
 
   plataformasFiltradas = computed(() => {
-    const cat = this.categoriaActiva();
+    const categoria = this.categoriaActiva();
     const texto = this.busqueda().trim().toLowerCase();
 
     return this.plataformas.filter((p) => {
-      const coincideCategoria = cat === 'Todos' || p.categoria === cat;
+      const coincideCategoria = categoria === 'Todos' || p.categoria === categoria;
       const coincideTexto =
         !texto ||
         p.nombre.toLowerCase().includes(texto) ||
