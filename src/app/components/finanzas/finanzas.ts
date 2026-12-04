@@ -1,5 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { Conexiones } from '../../services/conexiones';
 
 interface Movimiento {
   id: number;
@@ -40,7 +41,10 @@ export class Finanzas implements OnInit {
   mesSeleccionado = this.fechaActual().slice(0, 7);
   filtro = 'Todos';
 
+  constructor(private conexiones: Conexiones) {}
+
   ngOnInit() {
+    this.conexiones.publicarServiciosFinanzas(this.servicios);
     this.cargar();
     this.crearDemostracion();
   }
