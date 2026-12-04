@@ -150,6 +150,34 @@
         </div>
       </div>
     </div>
+
+    <section class="mt-6 bg-slate-900 rounded-xl p-6">
+      <h2 class="text-xl font-semibold mb-2">Servicios recibidos de Finanzas</h2>
+      <p class="text-slate-400 text-sm mb-4">
+        Esta lista viene del arreglo publicado por el módulo Finanzas.
+      </p>
+      <button
+        type="button"
+        routerLink="/finanzas"
+        class="mb-4 rounded-lg bg-violet-600 px-4 py-2 text-sm font-semibold hover:bg-violet-700">
+        Ir al módulo Finanzas
+      </button>
+      @if (serviciosFinanzas; as listaServicios) {
+        <div class="flex flex-wrap gap-3">
+          @for (servicioFinanzas of listaServicios; track servicioFinanzas) {
+            <span class="rounded-lg bg-slate-800 border border-slate-700 px-4 py-2 text-sm">
+              {{ servicioFinanzas }}
+            </span>
+          } @empty {
+            <p class="text-slate-400">Finanzas publicó una lista vacía.</p>
+          }
+        </div>
+      } @else {
+        <p class="text-amber-300 text-sm">
+          Aún no hay datos publicados. Visita Finanzas y vuelve a Perfil.
+        </p>
+      }
+    </section>
   </main>
   <footer class="text-center text-slate-500 text-sm mt-10 py-5">
     <p>© 2026 StreamHub. Proyecto escolar de desarrollo de software integral.</p>
