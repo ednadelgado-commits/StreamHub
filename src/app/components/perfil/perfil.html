@@ -1,201 +1,158 @@
 
-<section class="profile-page min-h-screen bg-slate-950 text-slate-100">
-  <main class="profile-content">
-    <div class="profile-layout">
-      <section class="profile-card" aria-label="Perfil de usuario">
-        <div class="profile-info">
+<section class="min-h-screen bg-slate-950 text-white p-6">
+  <main class="max-w-6xl mx-auto">
+    <div class="bg-slate-900 rounded-xl p-6 mb-6">
+      <div class="flex flex-col md:flex-row justify-between gap-5">
+        <div class="flex items-center gap-4">
           <img
             src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=240&h=240&fit=crop&crop=faces"
-            class="profile-image"
-            alt="Foto de perfil de Carlos Mendoza"
-          />
+            class="w-24 h-24 rounded-full object-cover"
+            alt="Foto de perfil">
 
-          <div class="profile-details">
-            <div class="profile-heading">
-
-              
-              <h1>{{ nombre }}</h1>
-              <span class="verified">Verificado</span>
-            </div>
-
-            <p class="profile-email"> {{ correo }}<span aria-hidden="true">•</span>Miembro desde Enero 2026</p>
-
-            <div class="profile-stats">
-              <span class="reputation">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2.4 2.95 5.98 6.6.96-4.78 4.66 1.13 6.57L12 17.47l-5.9 3.1 1.13-6.57-4.78-4.66 6.6-.96L12 2.4Z" /></svg>
-                5.0 Reputación
-              </span>
-              <span class="separator" aria-hidden="true">•</span>
-              <span class="payments">100% Pagos a Tiempo</span>
-            </div>
+          <div>
+            <h1 class="text-2xl font-bold">{{ nombre }}</h1>
+            <p class="text-slate-400">{{ correo }}</p>
+            <p class="text-sm text-slate-400 mt-2">
+              Miembro desde Enero 2026
+            </p>
+            <p class="text-sm text-violet-400 mt-2">
+              ★ 5.0 Reputación | 100% Pagos a Tiempo
+            </p>
           </div>
         </div>
-
-        <button class="edit-button" type="button" (click)="editarPerfil()">
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M12 20h9" />
-          <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L9 17l-4 4 1-4 10.5-10.5Z" />
-          <path d="M4 20h5" />
-          </svg>
+        <button
+          (click)="editarPerfil()"
+          class="bg-violet-600 hover:bg-violet-700 px-4 py-2 rounded-lg h-fit">
           Editar Perfil
         </button>
-
-        <!-- FORMULARIO PARA EDITAR PERFIL -->
-        <section class="panel" *ngIf="editar">
-
-          <h2>Editar información personal</h2>
-
-          <p class="panel-description">
-            Modifica los datos de tu perfil.
-          </p>
-
+      </div>
+      @if (editar) {
+        <div class="mt-6 border-t border-slate-700 pt-5">
+          <h2 class="text-xl font-semibold mb-4">Editar perfil</h2>
           <form (ngSubmit)="guardarCambios()">
-
-            <div class="notification-list">
-
-              <label>
-                Nombre completo
-                <input
-                  type="text"
-                  name="nuevoNombre"
-                  [(ngModel)]="nuevoNombre"
-                  class="w-full p-3 rounded-xl bg-slate-900 border border-slate-700 text-white"
-                />
-              </label>
-
-              <label>
-                Correo electrónico
-                <input
-                  type="email"
-                  name="nuevoCorreo"
-                  [(ngModel)]="nuevoCorreo"
-                  class="w-full p-3 rounded-xl bg-slate-900 border border-slate-700 text-white"
-                />
-              </label>
-
-            </div>
-
-            <p *ngIf="mensaje !== ''" class="text-violet-400 mt-3">
-              {{ mensaje }}
-            </p>
-
-            <div class="flex gap-3 mt-5">
-
-              <button type="submit" class="edit-button">
-                Guardar cambios
+            <label class="block mb-3">
+              Nombre completo
+              <input
+                type="text"
+                name="nuevoNombre"
+                [(ngModel)]="nuevoNombre"
+                class="w-full p-3 mt-1 rounded-lg bg-slate-800 border border-slate-700">
+            </label>
+            <label class="block mb-3">
+              Correo electrónico
+              <input
+                type="email"
+                name="nuevoCorreo"
+                [(ngModel)]="nuevoCorreo"
+                class="w-full p-3 mt-1 rounded-lg bg-slate-800 border border-slate-700">
+            </label>
+            @if (mensaje !== '') {
+              <p class="text-violet-400">{{ mensaje }}</p>
+            }
+            <div class="flex gap-3 mt-4">
+              <button
+                type="submit"
+                class="bg-violet-600 px-4 py-2 rounded-lg">
+                Guardar
               </button>
-
-              <button type="button" class="add-service" (click)="cancelarEdicion()">
+              <button
+                type="button"
+                (click)="cancelarEdicion()"
+                class="bg-slate-700 px-4 py-2 rounded-lg">
                 Cancelar
               </button>
-
             </div>
-
           </form>
+        </div>
+      }
+    </div>
 
-        </section>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
 
-      </section>
-
-      <div class="profile-grid">
-        <section class="panel" aria-labelledby="watchlist-title">
-          <div class="panel-heading">
-            <h2 id="watchlist-title">Servicios de mi Interés (Watchlist)</h2>
-            <button class="add-service" type="button" (click)="mostrarFormularioServicio = !mostrarFormularioServicio">{{ mostrarFormularioServicio ? 'Cancelar' : '+ Añadir' }}</button>
-          </div>
-          
-          <div *ngIf="mostrarFormularioServicio" class="flex gap-3 my-4">
-
+      <div class="bg-slate-900 rounded-xl p-6">
+        <div class="flex justify-between items-center mb-4">
+          <h2 class="text-xl font-semibold">Servicios de mi interés</h2>
+          <button
+            (click)="mostrarFormularioServicio = !mostrarFormularioServicio"
+            class="bg-violet-600 px-3 py-2 rounded-lg">
+            {{ mostrarFormularioServicio ? 'Cancelar' : '+ Añadir' }}
+          </button>
+        </div>
+        <p class="text-slate-400 text-sm mb-4">
+          Te avisaremos cuando haya grupos disponibles de tus plataformas favoritas.
+        </p>
+        @if (mostrarFormularioServicio) {
+          <div class="flex gap-2 mb-4">
             <input
               type="text"
-              placeholder="Nombre de la plataforma"
-              [(ngModel)]="nuevoServicio"
               name="nuevoServicio"
-              class="w-full p-3 rounded-xl bg-slate-900 border border-slate-700 text-white"
-            />
-
+              [(ngModel)]="nuevoServicio"
+              placeholder="Nombre de la plataforma"
+              class="w-full p-3 rounded-lg bg-slate-800 border border-slate-700">
             <button
               type="button"
-              class="add-service"
-              (click)="agregarServicio()">
+              (click)="agregarServicio()"
+              class="bg-violet-600 px-4 rounded-lg">
               Guardar
             </button>
-
           </div>
-
-          <p class="panel-description">
-            Te avisaremos automáticamente cuando alguien cree un grupo de estas plataformas con cupos disponibles.
+        }
+        @for (servicio of servicios; track $index) {
+          <div class="flex justify-between items-center border-b border-slate-700 py-4">
+            <span>{{ servicio.nombre }}</span>
+            <div class="flex items-center gap-3">
+              <span class="text-green-400 text-sm">
+                {{ servicio.estado }}
+              </span>
+              <button
+                (click)="eliminarServicio($index)"
+                class="text-red-400 hover:text-red-300">
+                Eliminar
+              </button>
+            </div>
+          </div>
+        } @empty {
+          <p class="text-center text-slate-500 py-4">
+            No tienes servicios agregados.
           </p>
-
-          
-      <div class="service-list">
-
-        <div class="service-item" *ngFor="let servicio of servicios; let i = index">
-
-          <div class="service-info">
-
-            <span class="service-name">
-              {{ servicio.nombre }}
-            </span>
-
-          </div>
-
-          <div class="flex items-center gap-3">
-
-            <span class="availability">
-              {{ servicio.estado }}
-            </span>
-
-            <button
-              type="button"
-              class="text-red-400 hover:text-red-300"
-              (click)="eliminarServicio(i)">
-              Eliminar
-            </button>
-
-          </div>
-
-        </div>
-
+        }
       </div>
 
-        </section>
-        
-        
-        <section class="panel" aria-labelledby="notifications-title">
-          <h2 id="notifications-title">Preferencias y Notificaciones de usuario</h2>
-
-          <p class="panel-description">
-            Controla cómo te avisa StreamHub sobre vencimientos y nuevas solicitudes.
-          </p>
-
-          <div class="notification-list">
-
-            <label class="notification-item">
-              <span>Alertas de cobro por correo electrónico (3 días antes)</span>
-              <input type="checkbox" [(ngModel)]="notificacionCobros" />
-            </label>
-
-            <label class="notification-item">
-              <span>Notificarme cuando alguien solicite unirse a mis grupos</span>
-              <input type="checkbox" [(ngModel)]="notificacionSolicitudes" />
-            </label>
-
-            <label class="notification-item">
-              <span>Recibir reporte mensual resumido de gastos</span>
-              <input type="checkbox" [(ngModel)]="reporteMensual" />
-            </label>
-
-          </div>
-        </section>
+      <div class="bg-slate-900 rounded-xl p-6">
+        <h2 class="text-xl font-semibold mb-2">
+          Preferencias y Notificaciones
+        </h2>
+        <p class="text-slate-400 text-sm mb-5">
+          Elige qué notificaciones quieres recibir de StreamHub.
+        </p>
+        <div class="space-y-5">
+          <label class="flex justify-between items-center gap-3">
+            <span>Alertas de cobro por correo (3 días antes)</span>
+            <input
+              type="checkbox"
+              [(ngModel)]="notificacionCobros"
+              class="accent-violet-600 w-5 h-5">
+          </label>
+          <label class="flex justify-between items-center gap-3">
+            <span>Notificar cuando alguien solicite unirse a mis grupos</span>
+            <input
+              type="checkbox"
+              [(ngModel)]="notificacionSolicitudes"
+              class="accent-violet-600 w-5 h-5">
+          </label>
+          <label class="flex justify-between items-center gap-3">
+            <span>Recibir reporte mensual de gastos</span>
+            <input
+              type="checkbox"
+              [(ngModel)]="reporteMensual"
+              class="accent-violet-600 w-5 h-5">
+          </label>
+        </div>
       </div>
     </div>
   </main>
-
-  <footer class="app-footer">
-    <div class="footer-content">
-      <span>© 2026 StreamHub. Proyecto escolar de desarrollo de software integral.</span>
-      <span>Diseñado para los 6 integrantes</span>
-    </div>
+  <footer class="text-center text-slate-500 text-sm mt-10 py-5">
+    <p>© 2026 StreamHub. Proyecto escolar de desarrollo de software integral.</p>
+    <p>Diseñado para los 6 integrantes</p>
   </footer>
 </section>
