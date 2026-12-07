@@ -1,5 +1,7 @@
 import { Component, computed, ElementRef, HostListener, signal, viewChild } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { Conexiones } from '../../services/conexiones';
+import { Router } from '@angular/router';
 
 export interface Plataforma {
   nombre: string;
@@ -72,4 +74,18 @@ export class Inicio {
       this.inputBusqueda()?.nativeElement.focus();
     }
   }
+  constructor(
+  private conexiones: Conexiones,
+  private router: Router
+) {}
+
+irAGrupos() {
+  const plataforma = this.seleccionada();
+
+  if (!plataforma) return;
+
+  this.conexiones.publicarPlataforma(plataforma.nombre);
+
+  this.router.navigate(['/grupos']);
+}
 }

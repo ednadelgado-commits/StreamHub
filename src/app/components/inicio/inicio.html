@@ -211,12 +211,9 @@
 
             </dl>
 <!-- BOTON DE SOLICITAR LA PLATAFORMA SELECCIONADA -->
-            <a
-              routerLink="/grupos"
-              class="mt-5 block w-full rounded-lg bg-indigo-600 px-4 py-3 text-center text-sm font-bold hover:bg-indigo-500">
-              Solicitar {{ actual.nombre }}
-            </a>
-
+            <button (click)="irAGrupos()" class="inline-flex cursor-pointer items-center justify-center rounded-full bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 px-6 py-3 text-sm font-semibold text-white shadow-md transition duration-200 hover:-translate-y-0.5 hover:shadow-lg active:translate-y-0 focus:outline-none focus:ring-4 focus:ring-purple-300">
+              Solicitar {{ seleccionada()?.nombre }}
+            </button>
           </div>
 
         }
