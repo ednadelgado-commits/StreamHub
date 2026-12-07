@@ -1,50 +1,46 @@
-<div class="max-w-6xl mx-auto p-4 sm:p-6 text-slate-100">
-  <div class="space-y-6">
-
-    //Encabezado del módulo 3
-    <header class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
+<div class="pagina-solicitudes">
+  <div class="contenido-solicitudes">
+    <header class="encabezado-solicitudes">
       <div>
-        <p class="text-xs font-semibold uppercase tracking-widest text-cyan-400 mb-2">Panel de administración</p>
-        <h2 class="text-2xl font-black text-white">Solicitudes y Gestión de Participantes</h2>
-        <p class="text-sm text-slate-400 mt-1">Revisa solicitudes y consulta quién pertenece a cada grupo.</p>
+        <p class="etiqueta-encabezado">Panel de administración</p>
+        <h2 class="titulo-principal">Solicitudes y Gestión de Participantes</h2>
+        <p class="subtitulo-principal">Revisa solicitudes y consulta quién pertenece a cada grupo.</p>
       </div>
-      <span class="inline-flex items-center gap-2 text-xs text-amber-300 bg-amber-500/10 border border-amber-500/20 rounded-xl px-3 py-2 font-semibold">
+      <span class="contador-pendientes">
         {{ solicitudesPendientes.length }} solicitudes pendientes
       </span>
     </header>
 
-    //Avisos de las acciones
     @if (aviso) {
       <div role="status" aria-live="polite"
-            class="flex items-start justify-between gap-4 rounded-xl border px-4 py-3 text-sm"
-            [class]="tipoAviso === 'exito'
-              ? 'border-emerald-600/40 bg-emerald-500/10 text-emerald-300'
-              : 'border-rose-600/40 bg-rose-500/10 text-rose-300'">
+            class="aviso"
+            [class.aviso-exito]="tipoAviso === 'exito'"
+            [class.aviso-error]="tipoAviso === 'error'">
         <span>{{ aviso }}</span>
         <button type="button" (click)="cerrarAviso()" aria-label="Cerrar aviso"
-                class="font-bold hover:text-white">✕</button>
+                class="cerrar-aviso">✕</button>
       </div>
     }
 
-    //Solicitudes pendientes
-    <section class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-6"
+    <!-- Solicitudes pendientes -->
+    <section class="panel"
               aria-labelledby="titulo-solicitudes">
-      <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
-        <h3 id="titulo-solicitudes" class="text-base font-bold text-white">Solicitudes pendientes</h3>
-        <span class="text-xs text-amber-400">{{ solicitudesPendientes.length }} por revisar</span>
+      <div class="cabecera-panel">
+        <h3 id="titulo-solicitudes" class="titulo-panel">Solicitudes pendientes</h3>
+        <span class="contador-revision">{{ solicitudesPendientes.length }} por revisar</span>
       </div>
 
-      <div class="grid grid-cols-1 sm:grid-cols-[1fr_auto] gap-3 mb-5">
+      <div class="fila-filtros">
         <div>
-          <label for="buscar-solicitudes" class="block text-xs text-slate-400 mb-1.5">Buscar solicitud</label>
+          <label for="buscar-solicitudes" class="etiqueta-campo">Buscar solicitud</label>
           <input id="buscar-solicitudes" type="search" name="busquedaSolicitudes"
                   [(ngModel)]="busquedaSolicitudes" placeholder="Nombre, grupo o mensaje..."
-                  class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white placeholder:text-slate-500 outline-none focus:border-cyan-500" />
+                  class="campo-texto" />
         </div>
         <div>
-          <label for="filtrar-solicitudes" class="block text-xs text-slate-400 mb-1.5">Grupo</label>
+          <label for="filtrar-solicitudes" class="etiqueta-campo">Grupo</label>
           <select id="filtrar-solicitudes" name="filtroGrupoSolicitud" [(ngModel)]="filtroGrupoSolicitud"
-                  class="w-full sm:w-48 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white outline-none focus:border-cyan-500">
+                  class="selector-filtro">
             <option value="todos">Todos los grupos</option>
             @for (grupo of grupos; track grupo.id) {
               <option [value]="grupo.id">{{ grupo.nombre }}</option>
@@ -53,111 +49,111 @@
         </div>
       </div>
 
-      <div class="space-y-3">
+      <div class="lista-solicitudes">
         @for (solicitud of solicitudesFiltradas; track solicitud.id) {
-          <article class="bg-slate-950 rounded-xl border border-slate-800 p-4 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-            <div class="flex items-start gap-3 min-w-0">
+          <article class="tarjeta-solicitud">
+            <div class="datos-solicitud">
               <span aria-hidden="true"
-                    class="w-11 h-11 rounded-full bg-slate-700 flex items-center justify-center font-bold text-white text-sm shrink-0">
+                    class="avatar-solicitud">
                 {{ obtenerIniciales(solicitud.nombre) }}
               </span>
-              <div class="min-w-0">
-                <p class="text-sm font-bold text-white">{{ solicitud.nombre }}</p>
-                <p class="text-xs text-cyan-300 mt-0.5">{{ nombreGrupo(solicitud.grupoId) }} · {{ plazasDeGrupo(solicitud.grupoId) }} plazas disponibles</p>
-                <p class="text-xs text-slate-400 italic mt-1 break-words">“{{ solicitud.mensaje }}”</p>
+              <div class="contenido-texto">
+                <p class="nombre-solicitud">{{ solicitud.nombre }}</p>
+                <p class="plazas-solicitud">{{ nombreGrupo(solicitud.grupoId) }} · {{ plazasDeGrupo(solicitud.grupoId) }} plazas disponibles</p>
+                <p class="mensaje-solicitud">“{{ solicitud.mensaje }}”</p>
               </div>
             </div>
-            <div class="flex flex-wrap gap-2 md:justify-end shrink-0">
+            <div class="grupos-acciones">
               <button type="button" (click)="abrirSolicitud('aceptar', solicitud.id)"
                       [disabled]="plazasDeGrupo(solicitud.grupoId) === 0"
-                      class="bg-emerald-600 hover:bg-emerald-500 disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-semibold px-4 py-2 rounded-lg transition">
+                      class="boton-aceptar">
                 Aceptar
               </button>
               <button type="button" (click)="abrirSolicitud('rechazar', solicitud.id)"
-                      class="bg-slate-800 hover:bg-rose-600 text-slate-200 hover:text-white text-xs font-semibold px-4 py-2 rounded-lg transition">
+                      class="boton-rechazar">
                 Rechazar
               </button>
             </div>
           </article>
         } @empty {
-          <div class="text-center rounded-xl border border-dashed border-slate-700 py-8 px-4">
+          <div class="estado-vacio">
             @if (solicitudesPendientes.length === 0) {
-              <p class="text-sm font-semibold text-white">No hay solicitudes pendientes</p>
-              <p class="text-xs text-slate-400 mt-1">Las nuevas solicitudes aparecerán aquí.</p>
+              <p class="mensaje-vacio">No hay solicitudes pendientes</p>
+              <p class="descripcion-vacio">Las nuevas solicitudes aparecerán aquí.</p>
             } @else {
-              <p class="text-sm font-semibold text-white">No se encontraron coincidencias</p>
-              <p class="text-xs text-slate-400 mt-1">Prueba otra búsqueda o cambia el grupo.</p>
+              <p class="mensaje-vacio">No se encontraron coincidencias</p>
+              <p class="descripcion-vacio">Prueba otra búsqueda o cambia el grupo.</p>
             }
           </div>
         }
       </div>
     </section>
 
-    //Vista de los integrantes 
-    <section class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-6"
+    <!-- Vista de los integrantes  -->
+    <section class="panel"
               aria-labelledby="titulo-participantes">
-      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
+      <div class="cabecera-participantes">
         <div>
-          <h3 id="titulo-participantes" class="text-base font-bold text-white">Participantes del grupo</h3>
-          <p class="text-xs text-slate-400 mt-1">Consulta integrantes y administra su permanencia.</p>
+          <h3 id="titulo-participantes" class="titulo-panel">Participantes del grupo</h3>
+          <p class="descripcion-vacio">Consulta integrantes y administra su permanencia.</p>
         </div>
         <select aria-label="Seleccionar grupo" [value]="grupoSeleccionadoId"
                 (change)="cambiarGrupo(selectorGrupo.value)" #selectorGrupo
-                class="bg-slate-950 border border-slate-700 text-sm rounded-xl px-3 py-2.5 text-slate-200 outline-none focus:border-cyan-500">
+                class="selector-participantes">
           @for (grupo of grupos; track grupo.id) {
             <option [value]="grupo.id">{{ grupo.nombre }}</option>
           }
         </select>
       </div>
-      <p class="text-xs text-cyan-300 mb-3">
+      <p class="resumen-plazas">
         {{ grupoSeleccionado?.nombre }} · {{ totalParticipantesGrupo }} de {{ grupoSeleccionado?.capacidad ?? 0 }} plazas ocupadas
         ({{ plazasDisponibles }} disponibles)
       </p>
-      <div class="rounded-xl border border-slate-800 divide-y divide-slate-800 overflow-hidden">
+      <div class="lista-participantes">
         @for (participante of participantesFiltrados; track participante.id) {
-          <div class="bg-slate-950 px-4 py-3 flex items-center gap-3">
-            <span aria-hidden="true" class="w-9 h-9 shrink-0 rounded-full bg-slate-700 flex items-center justify-center text-xs font-bold text-white">
+          <div class="fila-participante">
+            <span aria-hidden="true" class="avatar-participante">
               {{ obtenerIniciales(participante.nombre) }}
             </span>
-            <div class="flex-1 min-w-0">
-              <p class="text-sm font-semibold text-white break-words">{{ participante.nombre }}</p>
-              <p class="text-xs text-slate-400">{{ participante.esTitular ? 'Titular / Administrador' : 'Participante' }}</p>
+            <div class="informacion-participante">
+              <p class="nombre-participante">{{ participante.nombre }}</p>
+              <p class="rol-participante">{{ participante.esTitular ? 'Titular / Administrador' : 'Participante' }}</p>
             </div>
             @if (!participante.esTitular) {
               <button type="button" (click)="abrirParticipante('expulsar', participante.id)"
-                      class="text-xs font-semibold text-rose-400 hover:text-rose-300 shrink-0">
+                      class="boton-expulsar">
                 Expulsar
               </button>
             }
           </div>
         } @empty {
-          <p class="text-sm text-slate-400 text-center p-6">Este grupo no tiene participantes.</p>
+          <p class="participantes-vacio">Este grupo no tiene participantes.</p>
         }
       </div>
     </section>
 
-    //Formulario con botón desplegable
-    <details class="group bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-6">
-      <summary class="flex cursor-pointer list-none items-center justify-between gap-3 select-none">
+    <!-- Formulario con botón desplegable -->
+    <details class="panel-envio">
+      <summary class="encabezado-envio">
         <div>
-          <h3 class="text-base font-bold text-white">Enviar solicitud de ingreso</h3>
-          <p class="text-xs text-slate-400 mt-1">Abre el formulario para solicitar una plaza.</p>
+          <h3 class="titulo-panel">Enviar solicitud de ingreso</h3>
+          <p class="descripcion-vacio">Abre el formulario para solicitar una plaza.</p>
         </div>
-        <span aria-hidden="true" class="text-cyan-400 group-open:rotate-180 transition-transform">⌄</span>
+        <span aria-hidden="true" class="flecha-envio">⌄</span>
       </summary>
-      <form #formularioEnvio="ngForm" (ngSubmit)="prepararEnvio()" class="space-y-4 pt-5">
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <form #formularioEnvio="ngForm" (ngSubmit)="prepararEnvio()" class="formulario-envio">
+        <div class="fila-formulario">
           <div>
-            <label for="nombre-solicitante" class="block text-xs text-slate-400 mb-1.5">Nombre</label>
+            <label for="nombre-solicitante" class="etiqueta-campo">Nombre</label>
             <input id="nombre-solicitante" type="text" name="nombreSolicitante"
                     [(ngModel)]="nombreSolicitante" required maxlength="100"
                     placeholder="Nombre completo"
-                    class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white placeholder:text-slate-500 outline-none focus:border-cyan-500" />
+                    class="campo-texto" />
           </div>
           <div>
-            <label for="grupo-solicitud" class="block text-xs text-slate-400 mb-1.5">Grupo</label>
+            <label for="grupo-solicitud" class="etiqueta-campo">Grupo</label>
             <select id="grupo-solicitud" name="grupoParaSolicitudId" [(ngModel)]="grupoParaSolicitudId" required
-                    class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white outline-none focus:border-cyan-500">
+                    class="campo-formulario">
               @for (grupo of grupos; track grupo.id) {
                 <option [ngValue]="grupo.id">{{ grupo.nombre }} · {{ plazasDeGrupo(grupo.id) }} plazas</option>
               }
@@ -165,14 +161,14 @@
           </div>
         </div>
         <div>
-          <label for="mensaje-solicitud" class="block text-xs text-slate-400 mb-1.5">Mensaje para el administrador</label>
+          <label for="mensaje-solicitud" class="etiqueta-campo">Mensaje para el administrador</label>
           <textarea id="mensaje-solicitud" name="mensajeSolicitud" [(ngModel)]="mensajeSolicitud"
                     rows="2" required maxlength="300" placeholder="Escribe tu mensaje..."
-                    class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white placeholder:text-slate-500 outline-none focus:border-cyan-500 resize-y"></textarea>
+                    class="mensaje-formulario"></textarea>
         </div>
-        <div class="flex justify-end">
+        <div class="acciones-formulario">
           <button type="submit" [disabled]="formularioEnvio.invalid"
-                  class="bg-cyan-600 hover:bg-cyan-500 disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-semibold px-5 py-2.5 rounded-lg transition">
+                  class="boton-enviar">
             Enviar solicitud
           </button>
         </div>
@@ -181,13 +177,13 @@
   </div>
 </div>
 
-//Modal reutilizado: envío, aceptación, rechazo y expulsión
+<!-- Modal reutilizado: envío, aceptación, rechazo y expulsión -->
 @if (modalAbierto) {
-  <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4">
+  <div class="fondo-modal">
     <div role="dialog" aria-modal="true" aria-labelledby="titulo-modal"
-          class="w-full max-w-md max-h-[90vh] overflow-y-auto bg-slate-900 border border-slate-700 rounded-2xl shadow-2xl p-6 text-slate-100">
-      <div class="flex justify-between items-start gap-4 mb-4">
-        <h3 id="titulo-modal" class="text-lg font-bold text-white">
+          class="ventana-modal">
+      <div class="cabecera-modal">
+        <h3 id="titulo-modal" class="titulo-modal">
           @switch (accionModal) {
             @case ('enviar') { Confirmar envío }
             @case ('aceptar') { Aceptar solicitud }
@@ -196,47 +192,46 @@
           }
         </h3>
         <button type="button" (click)="cerrarModal()" aria-label="Cerrar modal"
-                class="text-xl leading-none text-slate-400 hover:text-white">✕</button>
+                class="boton-cerrar-modal">✕</button>
       </div>
 
       @if (solicitudPorEnviar; as nueva) {
-        <div class="space-y-2 text-sm">
-          <p><span class="text-slate-400">Solicitante:</span> <strong>{{ nueva.nombre }}</strong></p>
-          <p><span class="text-slate-400">Grupo:</span> {{ nombreGrupo(nueva.grupoId) }}</p>
-          <p class="bg-slate-950 border border-slate-800 rounded-xl p-3 break-words">“{{ nueva.mensaje }}”</p>
-          <p class="text-cyan-300">La solicitud quedará pendiente de revisión.</p>
+        <div class="contenido-modal">
+          <p><span class="etiqueta-modal">Solicitante:</span> <strong>{{ nueva.nombre }}</strong></p>
+          <p><span class="etiqueta-modal">Grupo:</span> {{ nombreGrupo(nueva.grupoId) }}</p>
+          <p class="texto-modal">“{{ nueva.mensaje }}”</p>
+          <p class="texto-informativo">La solicitud quedará pendiente de revisión.</p>
         </div>
       }
       @if (solicitudSeleccionada; as solicitud) {
-        <div class="space-y-2 text-sm">
-          <p><span class="text-slate-400">Solicitante:</span> <strong>{{ solicitud.nombre }}</strong></p>
-          <p><span class="text-slate-400">Grupo:</span> {{ nombreGrupo(solicitud.grupoId) }}</p>
-          <p class="bg-slate-950 border border-slate-800 rounded-xl p-3 break-words">“{{ solicitud.mensaje }}”</p>
+        <div class="contenido-modal">
+          <p><span class="etiqueta-modal">Solicitante:</span> <strong>{{ solicitud.nombre }}</strong></p>
+          <p><span class="etiqueta-modal">Grupo:</span> {{ nombreGrupo(solicitud.grupoId) }}</p>
+          <p class="texto-modal">“{{ solicitud.mensaje }}”</p>
           @if (accionModal === 'aceptar') {
-            <p class="text-cyan-300">Se incorporará al grupo si todavía queda una plaza libre.</p>
+            <p class="texto-informativo">Se incorporará al grupo si todavía queda una plaza libre.</p>
           } @else if (accionModal === 'rechazar') {
-            <p class="text-rose-300">La solicitud se retirará de las pendientes.</p>
+            <p class="texto-peligro">La solicitud se retirará de las pendientes.</p>
           }
         </div>
       }
       @if (participanteSeleccionado; as participante) {
-        <div class="space-y-2 text-sm">
-          <p><span class="text-slate-400">Participante:</span> <strong>{{ participante.nombre }}</strong></p>
-          <p><span class="text-slate-400">Grupo:</span> {{ nombreGrupo(participante.grupoId) }}</p>
-          <p class="text-rose-300">Se retirará del grupo y quedará una plaza disponible.</p>
+        <div class="contenido-modal">
+          <p><span class="etiqueta-modal">Participante:</span> <strong>{{ participante.nombre }}</strong></p>
+          <p><span class="etiqueta-modal">Grupo:</span> {{ nombreGrupo(participante.grupoId) }}</p>
+          <p class="texto-peligro">Se retirará del grupo y quedará una plaza disponible.</p>
         </div>
       }
 
-      <div class="flex flex-wrap justify-end gap-2 mt-6">
+      <div class="acciones-modal">
         <button type="button" (click)="cerrarModal()"
-                class="border border-slate-700 hover:bg-slate-800 text-slate-200 rounded-lg px-4 py-2 text-sm">
+                class="boton-cancelar">
           Cancelar
         </button>
         <button type="button" (click)="confirmarAccion()"
-                class="rounded-lg px-4 py-2 text-sm font-semibold text-white"
-                [class]="accionModal === 'enviar' || accionModal === 'aceptar'
-                  ? 'bg-emerald-600 hover:bg-emerald-500'
-                  : 'bg-rose-600 hover:bg-rose-500'">
+                class="boton-confirmar"
+                [class.confirmar-positivo]="accionModal === 'enviar' || accionModal === 'aceptar'"
+                [class.confirmar-peligro]="accionModal === 'rechazar' || accionModal === 'expulsar'">
           @switch (accionModal) {
             @case ('enviar') { Confirmar envío }
             @case ('aceptar') { Confirmar ingreso }
@@ -247,4 +242,4 @@
       </div>
     </div>
   </div>
-}
+} 
