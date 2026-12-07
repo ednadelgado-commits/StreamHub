@@ -2,15 +2,23 @@
 import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
+import { Conexiones } from '../../services/conexiones';
 
 @Component({
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, RouterLink],
   selector: 'app-perfil',
   styleUrl: './perfil.css',
   templateUrl: './perfil.html',
 })
 export class Perfil {
+
+  serviciosFinanzas: string[] | undefined;
+
+  constructor(private conexiones: Conexiones) {
+    this.serviciosFinanzas = this.conexiones.obtenerServiciosFinanzas();
+  }
 
   titulo = 'Perfil';
 
