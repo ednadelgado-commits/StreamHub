@@ -36,19 +36,27 @@ interface Participante {
   styleUrl: './solicitudes.css',
 })
 export class Solicitudes {
-  // Datos temporales de demostración.
+  // Catalogo completo
   grupos: Grupo[] = [
-    { id: 1, nombre: 'Prime Video', capacidad: 3 },
-    { id: 2, nombre: 'Disney+ 4K', capacidad: 4 },
+  { id: 1, nombre: 'Prime Video', capacidad: 3 },
+  { id: 2, nombre: 'Disney+ 4K', capacidad: 4 },
+  { id: 3, nombre: 'Netflix', capacidad: 5 },
+  { id: 4, nombre: 'HBO Max', capacidad: 5 },
+  { id: 5, nombre: 'Apple TV+', capacidad: 4 },
+  { id: 6, nombre: 'Universal+', capacidad: 1 },
+  { id: 7, nombre: 'Paramount+', capacidad: 6 },
+  { id: 8, nombre: 'ViX Premium', capacidad: 5 },
+  { id: 9, nombre: 'Spotify', capacidad: 5 },
+  { id: 10, nombre: 'Canva Pro', capacidad: 1 },
   ];
 
   solicitudesPendientes: Solicitud[] = [
-    { id: 1, nombre: 'Juan Pablo Morales', grupoId: 1, mensaje: 'Hola Carlos, tengo la transferencia lista para cada inicio de mes.' },
+    { id: 1, nombre: 'Juan Pablo Morales', grupoId: 1, mensaje: 'Hola Luis, tengo la transferencia lista para cada inicio de mes.' },
     { id: 2, nombre: 'Sofía Herrera', grupoId: 2, mensaje: 'Busco plaza a largo plazo para mi televisor.' },
   ];
 
   participantes: Participante[] = [
-    { id: 1, grupoId: 1, nombre: 'Carlos Mendoza', esTitular: true },
+    { id: 1, grupoId: 1, nombre: 'Luis Rosales', esTitular: true },
     { id: 2, grupoId: 1, nombre: 'Luis Rivas', esTitular: false },
     { id: 3, grupoId: 2, nombre: 'Carlos Mendoza', esTitular: true },
     { id: 4, grupoId: 2, nombre: 'Ana Hernández', esTitular: false },
