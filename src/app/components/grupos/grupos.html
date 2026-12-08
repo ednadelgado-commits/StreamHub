@@ -12,7 +12,7 @@
       </p>
     </header>
     <div class="mb-8 flex flex-wrap gap-3">
-      @for (cat of ['Todos', 'Series y películas', 'Música', 'Herramientas']; track cat) {
+      @for (cat of categorias; track cat) {
         <button 
           (click)="categoriaSeleccionada = cat"
           [ngClass]="categoriaSeleccionada === cat 
@@ -24,11 +24,11 @@
       }
     </div>
     <div class="mb-6 flex items-center justify-between">
-      <h2 class="text-xl font-bold">Mis grupos</h2>
+      <h2 class="text-xl font-bold">Grupos registrados</h2>
       <span class="text-sm text-slate-400">{{ grupos.length }} grupos registrados</span>
     </div>
     <div class="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3">
-      @for (grupo of grupos; track grupo.nombre) {
+      @for (grupo of grupos; track grupo.id) {
         @if (categoriaSeleccionada === 'Todos' || categoriaSeleccionada === grupo.categoria) {
           <div class="rounded-2xl border-white/10 bg-white/5 backdrop-blur-md hover:border-purple-500/50 transition p-6 shadow-lg">
             <div class="mb-5 flex items-center justify-between">
@@ -36,7 +36,7 @@
                 {{ grupo.categoria }}
               </span>
               <span class="rounded-full bg-green-500/10 px-3 py-1 text-xs font-semibold text-green-400">
-                Activo
+                {{ grupo.estado }}
               </span>
             </div>
             <h3 class="text-xl font-bold">{{ grupo.nombre }}</h3>
@@ -44,7 +44,7 @@
             <div class="mt-6 space-y-3 text-sm">
               <div class="flex justify-between">
                 <span class="text-slate-400">Administrador</span>
-                <span>{{ grupo.admin }}</span>
+                <span>{{ grupo.administrador }}</span>
               </div>
               <div class="flex justify-between">
                 <span class="text-slate-400">Participantes</span>
@@ -82,6 +82,65 @@
           En este apartado puedes visualizar los grupos de suscripciones,
           sus administradores, participantes, costos y porcentaje de ocupación.
         </p>
+
+        @if (puedeAdministrar) {
+        <form (ngSubmit)="crearGrupo()" class="mt-5 grid grid-cols-1 gap-3 md:grid-cols-4">
+          <input
+            type="text"
+            name="nombreNuevoGrupo"
+            [(ngModel)]="nombreNuevoGrupo"
+            placeholder="Nombre del grupo"
+            required
+            class="rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white">
+          <select
+            name="plataformaNuevaId"
+            [ngModel]="plataformaNuevaId"
+            (ngModelChange)="seleccionarPlataforma($event)"
+            required
+            class="rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white">
+            @for (plataforma of plataformas; track plataforma.id) {
+              <option [ngValue]="plataforma.id">{{ plataforma.nombre }} · ${{ plataforma.precio }} MXN</option>
+            }
+          </select>
+          <input
+            type="number"
+            name="capacidadNuevoGrupo"
+            [(ngModel)]="capacidadNuevoGrupo"
+            min="2"
+            [max]="capacidadMaxima"
+            placeholder="Capacidad"
+            required
+            class="rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white">
+          <button
+            type="submit"
+            class="rounded-lg bg-cyan-600 px-4 py-2 text-sm font-semibold text-white hover:bg-cyan-500">
+            Crear grupo
+          </button>
+        </form>
+
+        @if (mensajeGrupo) {
+          <p class="mt-3 text-sm text-cyan-300">{{ mensajeGrupo }}</p>
+        }
+
+        @if (misGrupos.length > 0) {
+          <div class="mt-6 space-y-2">
+            <h4 class="text-sm font-semibold text-slate-200">Grupos que administro</h4>
+            @for (grupoPropio of misGrupos; track grupoPropio.id) {
+              <div class="flex items-center justify-between gap-3 border-t border-slate-800 pt-2 text-sm">
+                <span>{{ grupoPropio.nombre }}</span>
+                <button
+                  type="button"
+                  (click)="eliminarGrupo(grupoPropio.id)"
+                  class="text-xs font-semibold text-rose-400 hover:text-rose-300">
+                  Eliminar
+                </button>
+              </div>
+            }
+          </div>
+        }
+        } @else {
+          <p class="mt-5 text-sm text-slate-400">Inicia sesión como cliente para crear y administrar grupos.</p>
+        }
       }
     </div>
   </div>

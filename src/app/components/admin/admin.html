@@ -1,3 +1,4 @@
+@if (accesoPermitido) {
 <div class="mb-8 border-b border-slate-800 pb-6">
   <span class="mb-3 inline-block rounded-full border border-violet-500/40 bg-violet-500/20 px-3 py-1 text-xs font-medium uppercase tracking-wider text-violet-300">
     Administración
@@ -17,12 +18,12 @@
   class="px-5 py-2 rounded-full text-sm font-medium border transition-colors
          bg-slate-900 border-slate-700 text-slate-200 hover:bg-slate-800"
   (click)="mostrarinfo = !mostrarinfo">
-  {{ mostrarinfo ? 'Ocultar' : 'Mostrar' }} información de ejemplo
+  {{ mostrarinfo ? 'Ocultar' : 'Mostrar' }} información
 </button>
 
 @if (mostrarinfo) {
   <p class="mt-3 text-slate-400">
-    Estos datos son de demostración y no vienen de una base de datos.
+    Estas cifras corresponden a los registros actuales de la aplicación.
   </p>
 }
 <div class="grid grid-cols-4 gap-2 mt-6 ">
@@ -52,7 +53,7 @@
   <div class="mt-6">
     <div class="p-6 rounded-2xl border border-indigo-500/50 bg-indigo-950/40">
       <h2  class="text-xl font-semibold text-white drop-shadow-[0_0_10px_rgba(167,139,250,0.9)]">Actividad reciente</h2>
-      <p class="mt-1 text-sm text-slate-400">Resumen de grupos y cuentas de prueba.</p>
+      <p class="mt-1 text-sm text-slate-400">Resumen actual de grupos y cuentas de usuario.</p>
     </div>
 
 <div class="mt-6 overflow-hidden rounded-xl border-2 border-sky-500/50">
@@ -69,45 +70,30 @@
     </thead>
 
     <tbody class="divide-y divide-slate-800">
-      <tr class="transition-colors hover:bg-violet-500/10">
-        <td class="px-5 py-4 font-semibold">Netflix Premium</td>
-        <td class="px-5 py-4 text-slate-400">Cuenta compartida</td>
-        <td class="px-5 py-4">Ana López</td>
-        <td class="px-5 py-4">3 de 4</td>
-        <td class="px-5 py-4">
-          <span class="rounded-full bg-green-500/20 px-3 py-1 text-xs text-green-400">Activo</span>
-        </td>
-        <td class="px-5 py-4 text-right">
-          <button class="rounded-full border border-red-500/40 px-3 py-1 text-xs text-red-400 hover:bg-red-500/10">Eliminar</button>
-        </td>
-      </tr>
-
-      <tr class="transition-colors hover:bg-violet-500/10">
-        <td class="px-5 py-4 font-semibold">Spotify Familiar</td>
-        <td class="px-5 py-4 text-slate-400">Plan familiar</td>
-        <td class="px-5 py-4">Luis Rivas</td>
-        <td class="px-5 py-4">5 de 6</td>
-        <td class="px-5 py-4">
-          <span class="rounded-full bg-green-500/20 px-3 py-1 text-xs text-green-400">Activo</span>
-        </td>
-        <td class="px-5 py-4 text-right">
-          <button class="rounded-full border border-red-500/40 px-3 py-1 text-xs text-red-400 hover:bg-red-500/10">Eliminar</button>
-        </td>
-      </tr>
-
-      <tr class="transition-colors hover:bg-violet-500/10">
-        <td class="px-5 py-4 font-semibold">Disney+ Premium</td>
-        <td class="px-5 py-4 text-slate-400">Cuenta compartida</td>
-        <td class="px-5 py-4">María Torres</td>
-        <td class="px-5 py-4">2 de 4</td>
-        <td class="px-5 py-4">
-          <span class="rounded-full bg-yellow-500/20 px-3 py-1 text-xs text-yellow-400">Por completar</span>
-        </td>
-        <td class="px-5 py-4 text-right">
-          <button class="rounded-full border border-red-500/40 px-3 py-1 text-xs text-red-400 hover:bg-red-500/10">Eliminar</button>
-        </td>
-      </tr>
+      @for (g of listaGrupos; track g.id) {
+        <tr class="transition-colors hover:bg-violet-500/10">
+          <td class="px-5 py-4 font-semibold">{{ g.nombre }}</td>
+          <td class="px-5 py-4 text-slate-400">{{ g.plataforma }}</td>
+          <td class="px-5 py-4">{{ g.administrador }}</td>
+          <td class="px-5 py-4">{{ g.participantes }}</td>
+          <td class="px-5 py-4">
+            @if (g.estado === 'Activo') {
+              <span class="rounded-full bg-green-500/20 px-3 py-1 text-xs text-green-400">{{ g.estado }}</span>
+            } @else {
+              <span class="rounded-full bg-yellow-500/20 px-3 py-1 text-xs text-yellow-400">{{ g.estado }}</span>
+            }
+          </td>
+          <td class="px-5 py-4 text-right">
+            <button (click)="eliminar(g.id)" class="rounded-full border border-red-500/40 px-3 py-1 text-xs text-red-400 hover:bg-red-500/10">Eliminar</button>
+          </td>
+        </tr>
+      } @empty {
+        <tr>
+          <td colspan="6" class="px-5 py-6 text-center text-slate-400">No hay grupos registrados.</td>
+        </tr>
+      }
     </tbody>
   </table>
 </div>
   </div>
+}
