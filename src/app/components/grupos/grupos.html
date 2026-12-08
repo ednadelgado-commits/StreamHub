@@ -1,8 +1,8 @@
-<div class="min-h-screen bg-slate-950 text-slate-100">
+<div class="min-h-screen bg-gradient-to-br from-zinc-950 via-purple-950/30 to-zinc-950 text-slate-100">
   <div class="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
     <header class="mb-10">
       <p class="mb-2 text-sm font-semibold text-cyan-400">
-        STREAMHUB
+        STREAMHUB - {{ Titulo | uppercase }}
       </p>
       <h1 class="text-3xl font-bold">
         Grupos y suscripciones compartidas
@@ -12,165 +12,77 @@
       </p>
     </header>
     <div class="mb-8 flex flex-wrap gap-3">
-      <span class="rounded-full bg-cyan-500 px-5 py-2 text-sm font-semibold text-slate-950">
-        Todos los grupos
-      </span>
-      <span class="rounded-full border border-slate-700 bg-slate-900 px-5 py-2 text-sm text-slate-300">
-        Series y películas
-      </span>
-      <span class="rounded-full border border-slate-700 bg-slate-900 px-5 py-2 text-sm text-slate-300">
-        Música
-      </span>
+      @for (cat of ['Todos', 'Series y películas', 'Música', 'Herramientas']; track cat) {
+        <button 
+          (click)="categoriaSeleccionada = cat"
+          [ngClass]="categoriaSeleccionada === cat 
+            ? 'bg-cyan-500 font-semibold text-slate-950' 
+            : 'border border-slate-700 bg-slate-900 text-slate-300'"
+          class="rounded-full px-5 py-2 text-sm cursor-pointer transition">
+          {{ cat === 'Todos' ? 'Todos los grupos' : cat }}
+        </button>
+      }
     </div>
     <div class="mb-6 flex items-center justify-between">
       <h2 class="text-xl font-bold">Mis grupos</h2>
-      <span class="text-sm text-slate-400">4 grupos registrados</span>
+      <span class="text-sm text-slate-400">{{ grupos.length }} grupos registrados</span>
     </div>
     <div class="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3">
-      <div class="rounded-2xl border border-slate-800 bg-slate-900 p-6 shadow-lg">
-        <div class="mb-5 flex items-center justify-between">
-          <span class="rounded-lg bg-rose-500/10 px-3 py-1 text-sm font-semibold text-rose-400">
-            Series y películas
-          </span>
-          <span class="rounded-full bg-green-500/10 px-3 py-1 text-xs font-semibold text-green-400">
-            Activo
-          </span>
-        </div>
-        <h3 class="text-xl font-bold">Netflix Premium</h3>
-        <p class="mt-1 text-sm text-slate-400">Plataforma: Netflix</p>
-        <div class="mt-6 space-y-3 text-sm">
-          <div class="flex justify-between">
-            <span class="text-slate-400">Administrador</span>
-            <span>Ana Lopez</span>
+      @for (grupo of grupos; track grupo.nombre) {
+        @if (categoriaSeleccionada === 'Todos' || categoriaSeleccionada === grupo.categoria) {
+          <div class="rounded-2xl border-white/10 bg-white/5 backdrop-blur-md hover:border-purple-500/50 transition p-6 shadow-lg">
+            <div class="mb-5 flex items-center justify-between">
+              <span class="rounded-lg px-3 py-1 text-sm font-semibold {{ grupo.color }}">
+                {{ grupo.categoria }}
+              </span>
+              <span class="rounded-full bg-green-500/10 px-3 py-1 text-xs font-semibold text-green-400">
+                Activo
+              </span>
+            </div>
+            <h3 class="text-xl font-bold">{{ grupo.nombre }}</h3>
+            <p class="mt-1 text-sm text-slate-400">Plataforma: {{ grupo.plataforma }}</p>
+            <div class="mt-6 space-y-3 text-sm">
+              <div class="flex justify-between">
+                <span class="text-slate-400">Administrador</span>
+                <span>{{ grupo.admin }}</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-slate-400">Participantes</span>
+                <span>{{ grupo.participantes }}</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-slate-400">Costo</span>
+                <span class="font-semibold">{{ grupo.costo }}</span>
+              </div>
+            </div>
+            <div class="mt-6">
+              <div class="mb-2 flex justify-between text-sm">
+                <span class="text-slate-400">Ocupación del grupo</span>
+                <span class="font-semibold text-cyan-400">{{ grupo.ocupacion }}</span>
+              </div>
+              <div class="h-2 overflow-hidden rounded-full bg-slate-700">
+                <div class="h-full {{ grupo.barra }} rounded-full bg-cyan-400"></div>
+              </div>
+            </div>
           </div>
-          <div class="flex justify-between">
-            <span class="text-slate-400">Participantes</span>
-            <span>3 de 4</span>
-          </div>
-          <div class="flex justify-between">
-            <span class="text-slate-400">Costo mensual</span>
-            <span class="font-semibold">$55 MXN</span>
-          </div>
-        </div>
-        <div class="mt-6">
-          <div class="mb-2 flex justify-between text-sm">
-            <span class="text-slate-400">Ocupación del grupo</span>
-            <span class="font-semibold text-cyan-400">75%</span>
-          </div>
-          <div class="h-2 overflow-hidden rounded-full bg-slate-700">
-            <div class="h-full w-3/4 rounded-full bg-cyan-400"></div>
-          </div>
-        </div>
-      </div>
-      <div class="rounded-2xl border border-slate-800 bg-slate-900 p-6 shadow-lg">
-        <div class="mb-5 flex items-center justify-between">
-          <span class="rounded-lg bg-orange-500/10 px-3 py-1 text-sm font-semibold text-orange-400">
-            Series y películas
-          </span>
-          <span class="rounded-full bg-green-500/10 px-3 py-1 text-xs font-semibold text-green-400">
-            Activo
-          </span>
-        </div>
-        <h3 class="text-xl font-bold">Prime Video</h3>
-        <p class="mt-1 text-sm text-slate-400">Plataforma: Prime Video</p>
-        <div class="mt-6 space-y-3 text-sm">
-          <div class="flex justify-between">
-            <span class="text-slate-400">Administrador</span>
-            <span>Carlos Mendoza</span>
-          </div>
-          <div class="flex justify-between">
-            <span class="text-slate-400">Participantes</span>
-            <span>2 de 3</span>
-          </div>
-          <div class="flex justify-between">
-            <span class="text-slate-400">Costo mensual</span>
-            <span class="font-semibold">$50 MXN</span>
-          </div>
-        </div>
-        <div class="mt-6">
-          <div class="mb-2 flex justify-between text-sm">
-            <span class="text-slate-400">Ocupación del grupo</span>
-            <span class="font-semibold text-cyan-400">67%</span>
-          </div>
-          <div class="h-2 overflow-hidden rounded-full bg-slate-700">
-            <div class="h-full w-2/3 rounded-full bg-cyan-400"></div>
-          </div>
-        </div>
-      </div>
-      <div class="rounded-2xl border border-slate-800 bg-slate-900 p-6 shadow-lg">
-        <div class="mb-5 flex items-center justify-between">
-          <span class="rounded-lg bg-blue-500/10 px-3 py-1 text-sm font-semibold text-blue-400">
-            Series y películas
-          </span>
-          <span class="rounded-full bg-green-500/10 px-3 py-1 text-xs font-semibold text-green-400">
-            Activo
-          </span>
-        </div>
-        <h3 class="text-xl font-bold">Disney+ Premium</h3>
-        <p class="mt-1 text-sm text-slate-400">Plataforma: Disney+</p>
-        <div class="mt-6 space-y-3 text-sm">
-          <div class="flex justify-between">
-            <span class="text-slate-400">Administradora</span>
-            <span>María Torres</span>
-          </div>
-          <div class="flex justify-between">
-            <span class="text-slate-400">Participantes</span>
-            <span>2 de 4</span>
-          </div>
-          <div class="flex justify-between">
-            <span class="text-slate-400">Costo mensual</span>
-            <span class="font-semibold">$45 MXN</span>
-          </div>
-        </div>
-        <div class="mt-6">
-          <div class="mb-2 flex justify-between text-sm">
-            <span class="text-slate-400">Ocupación del grupo</span>
-            <span class="font-semibold text-cyan-400">50%</span>
-          </div>
-          <div class="h-2 overflow-hidden rounded-full bg-slate-700">
-            <div class="h-full w-1/2 rounded-full bg-cyan-400"></div>
-          </div>
-        </div>
-      </div>
-      <div class="rounded-2xl border border-slate-800 bg-slate-900 p-6 shadow-lg">
-        <div class="mb-5 flex items-center justify-between">
-          <span class="rounded-lg bg-purple-500/10 px-3 py-1 text-sm font-semibold text-purple-400">
-            Música
-          </span>
-          <span class="rounded-full bg-green-500/10 px-3 py-1 text-xs font-semibold text-green-400">
-            Activo
-          </span>
-        </div>
-        <h3 class="text-xl font-bold">Spotify Familiar</h3>
-        <p class="mt-1 text-sm text-slate-400">Plataforma: Spotify</p>
-        <div class="mt-6 space-y-3 text-sm">
-          <div class="flex justify-between">
-            <span class="text-slate-400">Administradora</span>
-            <span>Luis Rivas </span>
-          </div>
-          <div class="flex justify-between">
-            <span class="text-slate-400">Participantes</span>
-            <span>4 de 6</span>
-          </div>
-          <div class="flex justify-between">
-            <span class="text-slate-400">Costo mensual</span>
-            <span class="font-semibold">$45 MXN</span>
-          </div>
-        <div class="mt-6">
-          <div class="mb-2 flex justify-between text-sm">
-            <span class="text-slate-400">Ocupación del grupo</span>
-            <span class="font-semibold text-cyan-400">67%</span>
-          </div>
-          <div class="h-2 overflow-hidden rounded-full bg-slate-700">
-            <div class="h-full w-2/3 rounded-full bg-cyan-400"></div>
-          </div>
-        </div>
-      </div>
-      </div>
-      <div class="mt-10 rounded-2xl border border-slate-800 bg-slate-900 p-5">
+        }
+      }
+    </div>
+    <div class="mt-10 rounded-2xl border border-slate-800 bg-slate-900 p-5">
+      <div class="flex items-center justify-between">
         <h3 class="font-semibold text-cyan-400">Información</h3>
+        <button 
+          (click)="mostrar = !mostrar" 
+          class="text-xs font-semibold text-slate-400 hover:text-cyan-400 cursor-pointer">
+          {{ mostrar ? 'Ocultar' : 'Ver más' }}
+        </button>
+      </div>
+      @if (mostrar) {
         <p class="mt-2 text-sm text-slate-400">
           En este apartado puedes visualizar los grupos de suscripciones,
-        sus administradores, participantes, costos y porcentaje de ocupación.
-      </p>
+          sus administradores, participantes, costos y porcentaje de ocupación.
+        </p>
+      }
+    </div>
+  </div>
 </div>
