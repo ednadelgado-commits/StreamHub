@@ -2,7 +2,8 @@
 import { Component } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
+import { Conexiones } from '../../services/conexiones';
 
 @Component({
   selector: 'app-inicio-sesion',
@@ -13,24 +14,11 @@ import { RouterLink } from '@angular/router';
 })
 export class InicioSesion {
 
+  constructor(private conexiones: Conexiones, private router: Router) {}
+
   correo: string = '';
   contrasena: string = '';
   mensaje: string = '';
-
-  usuarios = [
-    {
-      nombre: 'Carlos Mendoza',
-      correo: 'usuario@streamhub.com',
-      contrasena: '12345678',
-      rol: 'usuario'
-    },
-    {
-      nombre: 'Administrador',
-      correo: 'admin@streamhub.com',
-      contrasena: 'admin123',
-      rol: 'administrador'
-    }
-  ];
 
   iniciarSesion() {
 
@@ -40,23 +28,11 @@ export class InicioSesion {
 
     } else {
 
-      let encontrado = false;
-
-      for (let i = 0; i < this.usuarios.length; i++) {
-
-        if (
-          this.usuarios[i].correo === this.correo &&
-          this.usuarios[i].contrasena === this.contrasena
-        ) {
-
-          encontrado = true;
-          this.mensaje = '¡Bienvenido, ' + this.usuarios[i].nombre + '!';
-
-        }
-
-      }
-
-      if (encontrado === false) {
+      const usuario = this.conexiones.iniciarSesion(this.correo, this.contrasena);
+      if (usuario) {
+        this.mensaje = '¡Bienvenido, ' + usuario.nombre + '!';
+        this.router.navigate([usuario.rol === 'administrador' ? '/administrador' : '/perfil']);
+      } else {
         this.mensaje = 'Correo o contraseña incorrectos.';
       }
 

@@ -1,13 +1,15 @@
+@if (accesoPermitido) {
 <div class="pagina-solicitudes">
   <div class="contenido-solicitudes">
     <header class="encabezado-solicitudes">
       <div>
-        <p class="etiqueta-encabezado">Panel de administración</p>
+        <p class="etiqueta-encabezado">{{ esAdministrador ? 'Panel de administración' : 'Área de cliente' }}</p>
         <h2 class="titulo-principal">Solicitudes y Gestión de Participantes</h2>
         <p class="subtitulo-principal">Revisa solicitudes y consulta quién pertenece a cada grupo.</p>
       </div>
       <span class="contador-pendientes">
-        {{ solicitudesPendientes.length }} solicitudes pendientes
+        {{ esAdministrador ? solicitudesPendientes.length : misSolicitudes.length }}
+        {{ esAdministrador ? 'solicitudes pendientes' : 'solicitudes enviadas' }}
       </span>
     </header>
 
@@ -63,6 +65,7 @@
                 <p class="mensaje-solicitud">“{{ solicitud.mensaje }}”</p>
               </div>
             </div>
+            @if (puedeResolverSolicitud(solicitud.grupoId)) {
             <div class="grupos-acciones">
               <button type="button" (click)="abrirSolicitud('aceptar', solicitud.id)"
                       [disabled]="plazasDeGrupo(solicitud.grupoId) === 0"
@@ -74,6 +77,9 @@
                 Rechazar
               </button>
             </div>
+            } @else {
+              <span class="contador-revision">{{ solicitud.estado }}</span>
+            }
           </article>
         } @empty {
           <div class="estado-vacio">
@@ -88,6 +94,31 @@
         }
       </div>
     </section>
+
+    @if (esCliente) {
+      <section class="panel" aria-labelledby="titulo-mis-solicitudes">
+        <div class="cabecera-panel">
+          <h3 id="titulo-mis-solicitudes" class="titulo-panel">Mis solicitudes</h3>
+          <span class="contador-revision">{{ misSolicitudes.length }} registradas</span>
+        </div>
+        <div class="lista-solicitudes">
+          @for (solicitud of misSolicitudes; track solicitud.id) {
+            <article class="tarjeta-solicitud">
+              <div class="contenido-texto">
+                <p class="nombre-solicitud">{{ nombreGrupo(solicitud.grupoId) }}</p>
+                <p class="mensaje-solicitud">“{{ solicitud.mensaje }}”</p>
+              </div>
+              <span class="contador-revision">{{ solicitud.estado }}</span>
+            </article>
+          } @empty {
+            <div class="estado-vacio">
+              <p class="mensaje-vacio">No has enviado solicitudes</p>
+              <p class="descripcion-vacio">Las solicitudes que envíes aparecerán aquí.</p>
+            </div>
+          }
+        </div>
+      </section>
+    }
 
     <!-- Vista de los integrantes  -->
     <section class="panel"
@@ -119,7 +150,7 @@
               <p class="nombre-participante">{{ participante.nombre }}</p>
               <p class="rol-participante">{{ participante.esTitular ? 'Titular / Administrador' : 'Participante' }}</p>
             </div>
-            @if (!participante.esTitular) {
+            @if (!participante.esTitular && puedeResolverSolicitud(participante.grupoId)) {
               <button type="button" (click)="abrirParticipante('expulsar', participante.id)"
                       class="boton-expulsar">
                 Expulsar
@@ -133,6 +164,7 @@
     </section>
 
     <!-- Formulario con botón desplegable -->
+    @if (esCliente) {
     <details class="panel-envio">
       <summary class="encabezado-envio">
         <div>
@@ -147,15 +179,17 @@
             <label for="nombre-solicitante" class="etiqueta-campo">Nombre</label>
             <input id="nombre-solicitante" type="text" name="nombreSolicitante"
                     [(ngModel)]="nombreSolicitante" required maxlength="100"
-                    placeholder="Nombre completo"
+                    placeholder="Nombre completo" readonly
                     class="campo-texto" />
           </div>
           <div>
             <label for="grupo-solicitud" class="etiqueta-campo">Grupo</label>
             <select id="grupo-solicitud" name="grupoParaSolicitudId" [(ngModel)]="grupoParaSolicitudId" required
                     class="campo-formulario">
-              @for (grupo of grupos; track grupo.id) {
+              @for (grupo of gruposParaSolicitud; track grupo.id) {
                 <option [ngValue]="grupo.id">{{ grupo.nombre }} · {{ plazasDeGrupo(grupo.id) }} plazas</option>
+              } @empty {
+                <option [ngValue]="0" disabled>No hay grupos disponibles</option>
               }
             </select>
           </div>
@@ -174,6 +208,7 @@
         </div>
       </form>
     </details>
+    }
   </div>
 </div>
 
@@ -242,4 +277,5 @@
       </div>
     </div>
   </div>
-} 
+}
+}

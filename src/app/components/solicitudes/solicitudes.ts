@@ -1,32 +1,19 @@
-import { Component, HostListener } from '@angular/core';
+import { Component, HostListener, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { Router } from '@angular/router';
+import {
+  Conexiones,
+  GrupoResumen,
+  ParticipanteResumen,
+  SolicitudResumen,
+} from '../../services/conexiones';
 
 type AccionModal = 'enviar' | 'aceptar' | 'rechazar' | 'expulsar';
-
-interface Grupo {
-  id: number;
-  nombre: string;
-  capacidad: number;
-}
-
-interface Solicitud {
-  id: number;
-  nombre: string;
-  grupoId: number;
-  mensaje: string;
-}
 
 interface NuevaSolicitud {
   nombre: string;
   grupoId: number;
   mensaje: string;
-}
-
-interface Participante {
-  id: number;
-  grupoId: number;
-  nombre: string;
-  esTitular: boolean;
 }
 
 @Component({
@@ -35,110 +22,82 @@ interface Participante {
   templateUrl: './solicitudes.html',
   styleUrl: './solicitudes.css',
 })
-export class Solicitudes {
-  // Catalogo completo
-  grupos: Grupo[] = [
-  { id: 1, nombre: 'Prime Video', capacidad: 3 },
-  { id: 2, nombre: 'Disney+ 4K', capacidad: 4 },
-  { id: 3, nombre: 'Netflix', capacidad: 5 },
-  { id: 4, nombre: 'HBO Max', capacidad: 5 },
-  { id: 5, nombre: 'Apple TV+', capacidad: 4 },
-  { id: 6, nombre: 'Universal+', capacidad: 1 },
-  { id: 7, nombre: 'Paramount+', capacidad: 6 },
-  { id: 8, nombre: 'ViX Premium', capacidad: 5 },
-  { id: 9, nombre: 'Spotify', capacidad: 5 },
-  { id: 10, nombre: 'Canva Pro', capacidad: 1 },
-  ];
-
-  solicitudesPendientes: Solicitud[] = [
-    { id: 1, nombre: 'Juan Pablo Morales', grupoId: 1, mensaje: 'Hola Luis, tengo la transferencia lista para cada inicio de mes.' },
-    { id: 2, nombre: 'Sofía Herrera', grupoId: 2, mensaje: 'Busco plaza a largo plazo para mi televisor.' },
-  ];
-
-  participantes: Participante[] = [
-    { id: 1, grupoId: 1, nombre: 'Luis Rosales', esTitular: true },
-    { id: 2, grupoId: 1, nombre: 'Luis Rivas', esTitular: false },
-    { id: 3, grupoId: 2, nombre: 'Carlos Mendoza', esTitular: true },
-    { id: 4, grupoId: 2, nombre: 'Ana Hernández', esTitular: false },
-    { id: 5, grupoId: 2, nombre: 'Raúl Pérez', esTitular: false },
-  ];
-
-  // Campos del formulario.
+export class Solicitudes implements OnInit {
   nombreSolicitante = '';
-  grupoParaSolicitudId = 1;
+  grupoParaSolicitudId = 0;
   mensajeSolicitud = '';
-
-  // Búsqueda y grupo seleccionado.
-  grupoSeleccionadoId = 1;
+  grupoSeleccionadoId = 0;
   busquedaSolicitudes = '';
   filtroGrupoSolicitud = 'todos';
 
-  // Modal y mensajes.
   modalAbierto = false;
   accionModal: AccionModal | null = null;
-  solicitudSeleccionada: Solicitud | null = null;
-  participanteSeleccionado: Participante | null = null;
+  solicitudSeleccionada: SolicitudResumen | null = null;
+  participanteSeleccionado: ParticipanteResumen | null = null;
   solicitudPorEnviar: NuevaSolicitud | null = null;
   aviso = '';
   tipoAviso: 'exito' | 'error' = 'exito';
+  accesoPermitido = false;
 
-  // Contadores para no repetir identificadores.
-  ultimoIdSolicitud = 0;
-  ultimoIdParticipante = 0;
+  constructor(private conexiones: Conexiones, private router: Router) {}
 
-  constructor() {
-    for (const solicitud of this.solicitudesPendientes) {
-      if (solicitud.id > this.ultimoIdSolicitud) {
-        this.ultimoIdSolicitud = solicitud.id;
-      }
+  ngOnInit(): void {
+    if (!this.conexiones.haySesion()) {
+      this.router.navigate(['/inicio-sesion']);
+      return;
     }
-    for (const participante of this.participantes) {
-      if (participante.id > this.ultimoIdParticipante) {
-        this.ultimoIdParticipante = participante.id;
-      }
-    }
+    this.accesoPermitido = true;
+    this.nombreSolicitante = this.conexiones.obtenerUsuarioActivo()?.nombre ?? '';
+    this.grupoSeleccionadoId = this.grupos[0]?.id ?? 0;
+    this.grupoParaSolicitudId = this.gruposParaSolicitud[0]?.id ?? 0;
   }
 
-  // Buscar el grupo seleccionado.
-  get grupoSeleccionado(): Grupo | undefined {
-    for (const grupo of this.grupos) {
-      if (grupo.id === this.grupoSeleccionadoId) {
-        return grupo;
-      }
-    }
-    return undefined;
+  get esCliente(): boolean {
+    return this.conexiones.esClienteActivo();
   }
 
-  // Buscar solicitudes por texto y grupo.
-  get solicitudesFiltradas(): Solicitud[] {
-    const resultado: Solicitud[] = [];
-    const texto = this.busquedaSolicitudes.toLowerCase().trim();
+  get esAdministrador(): boolean {
+    return this.conexiones.esAdministradorActivo();
+  }
 
-    for (const solicitud of this.solicitudesPendientes) {
-      const nombre = solicitud.nombre.toLowerCase();
-      const grupo = this.nombreGrupo(solicitud.grupoId).toLowerCase();
-      const mensaje = solicitud.mensaje.toLowerCase();
+  get grupos(): GrupoResumen[] {
+    return this.conexiones.obtenerGruposResumen();
+  }
 
-      const coincideTexto = nombre.includes(texto) || grupo.includes(texto) || mensaje.includes(texto);
+  get gruposParaSolicitud(): GrupoResumen[] {
+    return this.conexiones.obtenerGruposDisponiblesParaSolicitud();
+  }
+
+  get solicitudesPendientes(): SolicitudResumen[] {
+    return this.conexiones.obtenerSolicitudesPendientesDeMisGrupos();
+  }
+
+  get misSolicitudes(): SolicitudResumen[] {
+    return this.conexiones.obtenerSolicitudesDelUsuarioActivo();
+  }
+
+  get participantes(): ParticipanteResumen[] {
+    return this.conexiones.obtenerParticipantes();
+  }
+
+  get grupoSeleccionado(): GrupoResumen | undefined {
+    return this.grupos.find(grupo => grupo.id === this.grupoSeleccionadoId);
+  }
+
+  get solicitudesFiltradas(): SolicitudResumen[] {
+    const texto = this.busquedaSolicitudes.trim().toLowerCase();
+    return this.solicitudesPendientes.filter(solicitud => {
+      const nombreGrupo = this.nombreGrupo(solicitud.grupoId).toLowerCase();
+      const coincideTexto = solicitud.nombre.toLowerCase().includes(texto) ||
+        nombreGrupo.includes(texto) || solicitud.mensaje.toLowerCase().includes(texto);
       const coincideGrupo = this.filtroGrupoSolicitud === 'todos' ||
         solicitud.grupoId === Number(this.filtroGrupoSolicitud);
-
-      if (coincideTexto && coincideGrupo) {
-        resultado.push(solicitud);
-      }
-    }
-    return resultado;
+      return coincideTexto && coincideGrupo;
+    });
   }
 
-  // Mostrar integrantes del grupo seleccionado.
-  get participantesFiltrados(): Participante[] {
-    const resultado: Participante[] = [];
-    for (const participante of this.participantes) {
-      if (participante.grupoId === this.grupoSeleccionadoId) {
-        resultado.push(participante);
-      }
-    }
-    return resultado;
+  get participantesFiltrados(): ParticipanteResumen[] {
+    return this.participantes.filter(participante => participante.grupoId === this.grupoSeleccionadoId);
   }
 
   get totalParticipantesGrupo(): number {
@@ -150,42 +109,23 @@ export class Solicitudes {
   }
 
   nombreGrupo(grupoId: number): string {
-    for (const grupo of this.grupos) {
-      if (grupo.id === grupoId) {
-        return grupo.nombre;
-      }
-    }
-    return 'Grupo no disponible';
+    return this.grupos.find(grupo => grupo.id === grupoId)?.nombre ?? 'Grupo no disponible';
   }
 
   ocupados(grupoId: number): number {
-    let total = 0;
-    for (const participante of this.participantes) {
-      if (participante.grupoId === grupoId) {
-        total++;
-      }
-    }
-    return total;
+    return this.conexiones.obtenerParticipantes(grupoId).length;
   }
 
   plazasDeGrupo(grupoId: number): number {
-    for (const grupo of this.grupos) {
-      if (grupo.id === grupoId) {
-        const libres = grupo.capacidad - this.ocupados(grupoId);
-        if (libres > 0) {
-          return libres;
-        }
-        return 0;
-      }
-    }
-    return 0;
+    const grupo = this.grupos.find(item => item.id === grupoId);
+    return grupo ? Math.max(0, grupo.capacidad - this.ocupados(grupoId)) : 0;
   }
 
   obtenerIniciales(nombre: string): string {
-    const palabras = nombre.trim().split(' ');
-    let iniciales = palabras[0].charAt(0);
+    const palabras = nombre.trim().split(' ').filter(palabra => palabra.length > 0);
+    let iniciales = palabras[0]?.charAt(0) ?? '';
     if (palabras.length > 1) {
-      iniciales = iniciales + palabras[1].charAt(0);
+      iniciales += palabras[1].charAt(0);
     }
     return iniciales.toUpperCase();
   }
@@ -194,53 +134,29 @@ export class Solicitudes {
     this.grupoSeleccionadoId = Number(grupoId);
   }
 
-  // Comprobar campos, cupo y usuarios repetidos.
-  // Devuelve un mensaje si hay error, o '' si está correcto.
-  validarSolicitud(nombre: string, grupoId: number, mensaje: string): string {
-    if (nombre.trim() === '' || mensaje.trim() === '') {
-      return 'Completa el nombre y el mensaje.';
-    }
-
-    let existeGrupo = false;
-    for (const grupo of this.grupos) {
-      if (grupo.id === grupoId) {
-        existeGrupo = true;
-      }
-    }
-    if (!existeGrupo) {
-      return 'El grupo seleccionado no existe.';
-    }
-    if (this.plazasDeGrupo(grupoId) === 0) {
-      return 'Este grupo no tiene plazas disponibles.';
-    }
-
-    const nombreComparar = nombre.trim().toLowerCase();
-    for (const solicitud of this.solicitudesPendientes) {
-      if (solicitud.grupoId === grupoId && solicitud.nombre.trim().toLowerCase() === nombreComparar) {
-        return 'Ya existe una solicitud pendiente de este usuario.';
-      }
-    }
-    for (const participante of this.participantes) {
-      if (participante.grupoId === grupoId && participante.nombre.trim().toLowerCase() === nombreComparar) {
-        return 'Este usuario ya pertenece al grupo.';
-      }
-    }
-    return '';
+  puedeResolverSolicitud(grupoId: number): boolean {
+    return this.conexiones.puedeAdministrarGrupo(grupoId);
   }
 
-  // Preparar los datos y abrir el modal de envío.
+  validarSolicitud(_nombre: string, grupoId: number, mensaje: string): string {
+    if (!this.conexiones.obtenerUsuarioActivo()) {
+      return 'Inicia sesión para enviar una solicitud.';
+    }
+    return this.conexiones.validarSolicitud(grupoId, mensaje);
+  }
+
   prepararEnvio(): void {
-    const nombre = this.nombreSolicitante.trim();
+    const usuario = this.conexiones.obtenerUsuarioActivo();
     const mensaje = this.mensajeSolicitud.trim();
     const grupoId = Number(this.grupoParaSolicitudId);
-    const error = this.validarSolicitud(nombre, grupoId, mensaje);
+    const error = this.validarSolicitud(usuario?.nombre ?? '', grupoId, mensaje);
 
-    if (error !== '') {
+    if (error) {
       this.mostrarAviso(error, 'error');
       return;
     }
 
-    this.solicitudPorEnviar = { nombre: nombre, grupoId: grupoId, mensaje: mensaje };
+    this.solicitudPorEnviar = { nombre: usuario?.nombre ?? '', grupoId, mensaje };
     this.solicitudSeleccionada = null;
     this.participanteSeleccionado = null;
     this.accionModal = 'enviar';
@@ -248,29 +164,25 @@ export class Solicitudes {
   }
 
   abrirSolicitud(accion: 'aceptar' | 'rechazar', id: number): void {
-    for (const solicitud of this.solicitudesPendientes) {
-      if (solicitud.id === id) {
-        this.solicitudSeleccionada = solicitud;
-        this.participanteSeleccionado = null;
-        this.solicitudPorEnviar = null;
-        this.accionModal = accion;
-        this.modalAbierto = true;
-        return;
-      }
-    }
+    const solicitud = this.solicitudesPendientes.find(item => item.id === id);
+    if (!solicitud) return;
+
+    this.solicitudSeleccionada = solicitud;
+    this.participanteSeleccionado = null;
+    this.solicitudPorEnviar = null;
+    this.accionModal = accion;
+    this.modalAbierto = true;
   }
 
   abrirParticipante(accion: 'expulsar', id: number): void {
-    for (const participante of this.participantes) {
-      if (participante.id === id && !participante.esTitular) {
-        this.participanteSeleccionado = participante;
-        this.solicitudSeleccionada = null;
-        this.solicitudPorEnviar = null;
-        this.accionModal = accion;
-        this.modalAbierto = true;
-        return;
-      }
-    }
+    const participante = this.participantesFiltrados.find(item => item.id === id);
+    if (!participante || participante.esTitular) return;
+
+    this.participanteSeleccionado = participante;
+    this.solicitudSeleccionada = null;
+    this.solicitudPorEnviar = null;
+    this.accionModal = accion;
+    this.modalAbierto = true;
   }
 
   cerrarModal(): void {
@@ -281,7 +193,6 @@ export class Solicitudes {
     this.solicitudPorEnviar = null;
   }
 
-  // El modal también se cierra al presionar Escape.
   @HostListener('document:keydown.escape')
   cerrarConEscape(): void {
     if (this.modalAbierto) {
@@ -289,90 +200,59 @@ export class Solicitudes {
     }
   }
 
-  // El botón de confirmación realiza la acción elegida.
   confirmarAccion(): void {
     if (this.accionModal === 'enviar' && this.solicitudPorEnviar) {
       const nueva = this.solicitudPorEnviar;
       const error = this.validarSolicitud(nueva.nombre, nueva.grupoId, nueva.mensaje);
-      if (error !== '') {
+      if (error) {
         this.mostrarAviso(error, 'error');
         this.cerrarModal();
         return;
       }
 
-      this.ultimoIdSolicitud++;
-      this.solicitudesPendientes.push({
-        id: this.ultimoIdSolicitud,
-        nombre: nueva.nombre,
-        grupoId: nueva.grupoId,
-        mensaje: nueva.mensaje,
-      });
-      this.nombreSolicitante = '';
+      const solicitud = this.conexiones.crearSolicitud(nueva.grupoId, nueva.mensaje);
+      if (!solicitud) {
+        this.mostrarAviso('No se pudo registrar la solicitud.', 'error');
+        this.cerrarModal();
+        return;
+      }
+
+      this.nombreSolicitante = this.conexiones.obtenerUsuarioActivo()?.nombre ?? '';
       this.mensajeSolicitud = '';
       this.busquedaSolicitudes = '';
       this.filtroGrupoSolicitud = 'todos';
       this.mostrarAviso('Solicitud de ' + nueva.nombre + ' enviada correctamente.');
-
     } else if (this.accionModal === 'aceptar' && this.solicitudSeleccionada) {
       const solicitud = this.solicitudSeleccionada;
-      if (this.plazasDeGrupo(solicitud.grupoId) === 0) {
-        this.mostrarAviso('No hay plazas disponibles.', 'error');
+      if (!this.conexiones.resolverSolicitud(solicitud.id, true)) {
+        this.mostrarAviso('No hay plazas disponibles o no administras este grupo.', 'error');
         this.cerrarModal();
         return;
       }
-      // Evitar aceptar dos veces a la misma persona.
-      for (const participante of this.participantes) {
-        if (participante.grupoId === solicitud.grupoId &&
-            participante.nombre.trim().toLowerCase() === solicitud.nombre.trim().toLowerCase()) {
-          this.mostrarAviso('Este usuario ya pertenece al grupo.', 'error');
-          this.cerrarModal();
-          return;
-        }
-      }
-      this.ultimoIdParticipante++;
-      this.participantes.push({
-        id: this.ultimoIdParticipante,
-        grupoId: solicitud.grupoId,
-        nombre: solicitud.nombre,
-        esTitular: false,
-      });
-      this.quitarSolicitud(solicitud.id);
       this.grupoSeleccionadoId = solicitud.grupoId;
       this.mostrarAviso(solicitud.nombre + ' fue aceptado en ' + this.nombreGrupo(solicitud.grupoId) + '.');
-
     } else if (this.accionModal === 'rechazar' && this.solicitudSeleccionada) {
       const solicitud = this.solicitudSeleccionada;
-      this.quitarSolicitud(solicitud.id);
+      if (!this.conexiones.resolverSolicitud(solicitud.id, false)) {
+        this.mostrarAviso('No se pudo rechazar la solicitud.', 'error');
+        this.cerrarModal();
+        return;
+      }
       this.mostrarAviso('Solicitud de ' + solicitud.nombre + ' rechazada.');
-
     } else if (this.accionModal === 'expulsar' && this.participanteSeleccionado) {
       const participante = this.participanteSeleccionado;
-      if (!participante.esTitular) {
-        const restantes: Participante[] = [];
-        for (const persona of this.participantes) {
-          if (persona.id !== participante.id) {
-            restantes.push(persona);
-          }
-        }
-        this.participantes = restantes;
-        this.mostrarAviso(participante.nombre + ' fue retirado del grupo.');
+      if (!this.conexiones.quitarParticipante(participante.grupoId, participante.usuarioId)) {
+        this.mostrarAviso('Solo el administrador puede retirar participantes.', 'error');
+        this.cerrarModal();
+        return;
       }
+      this.mostrarAviso(participante.nombre + ' fue retirado del grupo.');
     }
     this.cerrarModal();
   }
 
   cerrarAviso(): void {
     this.aviso = '';
-  }
-
-  quitarSolicitud(id: number): void {
-    const restantes: Solicitud[] = [];
-    for (const solicitud of this.solicitudesPendientes) {
-      if (solicitud.id !== id) {
-        restantes.push(solicitud);
-      }
-    }
-    this.solicitudesPendientes = restantes;
   }
 
   mostrarAviso(mensaje: string, tipo: 'exito' | 'error' = 'exito'): void {

@@ -1,4 +1,5 @@
 
+@if (accesoPermitido) {
 <section class="fin-page">
   <div class="fin-layout">
 
@@ -211,7 +212,7 @@
 
                     <td>
                       <strong>{{ mov.servicio }}</strong>
-                      <small>{{ mov.grupo || 'Sin grupo' }}</small>
+                      <small>{{ nombreGrupoMovimiento(mov) }}</small>
                     </td>
 
                     <td>
@@ -333,7 +334,7 @@
 
                 <div>
                   <strong>{{ pendiente.concepto }}</strong>
-                  <small>{{ pendiente.servicio }} · {{ pendiente.grupo || 'Sin grupo' }}</small>
+                  <small>{{ pendiente.servicio }} · {{ nombreGrupoMovimiento(pendiente) }}</small>
                 </div>
 
                 <span>{{ mostrarFecha(pendiente.fecha) }}</span>
@@ -389,6 +390,7 @@
 
         </div>
 
+        @if (esCliente) {
         <button class="fin-button-primary"
                 type="button"
                 (click)="abrirFormulario()">
@@ -399,6 +401,7 @@
           Registrar pago
           <span>→</span>
         </button>
+        }
 
         <button class="fin-button-secondary"
                 type="button"
@@ -528,7 +531,13 @@
           <input type="text"
                  name="grupo"
                  [(ngModel)]="grupo"
+                 list="grupos-streamhub"
                  placeholder="Ej. Grupo A (opcional)"/>
+          <datalist id="grupos-streamhub">
+            @for (grupo of grupos; track grupo.id) {
+              <option [value]="grupo.nombre"></option>
+            }
+          </datalist>
         </label>
 
         <label>
@@ -589,7 +598,7 @@
             }
 
             @if (grupo) {
-              <p>Grupo: <strong>{{ grupo }}</strong></p>
+              <p>Grupo: <strong>{{ grupoSeleccionado }}</strong></p>
             }
 
             @if (concepto) {
@@ -638,4 +647,5 @@
       </form>
     </aside>
   </div>
+}
 }

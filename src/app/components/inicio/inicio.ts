@@ -1,47 +1,38 @@
 import { Component, computed, ElementRef, HostListener, signal, viewChild } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { FormsModule } from '@angular/forms';
 import { Conexiones } from '../../services/conexiones';
 import { Router } from '@angular/router';
-
-export interface Plataforma {
-  nombre: string;
-  logo: string;
-  categoria: 'Streaming' | 'Música' | 'Diseño';
-  precio: number;
-  tipoCobro: string;
-  duracion: string;
-  capacidad: string;
-  garantia?: string;
-  destacado?: boolean;
-}
+import { GrupoResumen, Plataforma } from '../../services/conexiones';
 
 @Component({
   selector: 'app-inicio',
-  imports: [RouterLink],
+  imports: [FormsModule],
   styleUrl: './inicio.css',
   templateUrl: './inicio.html',
 })
 export class Inicio {
-  categorias = ['Todos', 'Streaming', 'Música', 'Diseño'] as const;
   categoriaActiva = signal<string>('Todos');
   busqueda = signal<string>('');
 
   inputBusqueda = viewChild<ElementRef<HTMLInputElement>>('inputBusqueda');
 
-  plataformas: Plataforma[] = [
-    { nombre: 'Netflix', logo: 'logos/netflix.png', categoria: 'Streaming', precio: 80, tipoCobro: 'por perfil', duracion: '1 mes', capacidad: '5 pantallas'},
-    { nombre: 'HBO Max', logo: 'logos/hbo.png', categoria: 'Streaming', precio: 50, tipoCobro: 'por perfil', duracion: '1 mes', capacidad: '5 pantallas' },
-    { nombre: 'Disney+', logo: 'logos/disney.png', categoria: 'Streaming', precio: 50, tipoCobro: 'por perfil', duracion: '1 mes', capacidad: '5 pantallas' },
-    { nombre: 'Apple TV+', logo: 'logos/apple.png', categoria: 'Streaming', precio: 50, tipoCobro: 'por perfil', duracion: '1 mes', capacidad: '4 pantallas' },
-    { nombre: 'Universal+', logo: 'logos/universal.png', categoria: 'Streaming', precio: 45, tipoCobro: 'por perfil', duracion: '1 mes', capacidad: '4 pantallas' },
-    { nombre: 'Prime Video', logo: 'logos/prime.png', categoria: 'Streaming', precio: 40, tipoCobro: 'por perfil', duracion: '1 mes', capacidad: '5 pantallas' },
-    { nombre: 'Paramount+', logo: 'logos/paramount.png', categoria: 'Streaming', precio: 35, tipoCobro: 'por perfil', duracion: '1 mes', capacidad: '6 pantallas' },
-    { nombre: 'ViX Premium', logo: 'logos/vix.png', categoria: 'Streaming', precio: 110, tipoCobro: 'por perfil', duracion: 'Anual', capacidad: 'Cupo 5', garantia: '10 meses de garantía', destacado: true },
-    { nombre: 'Spotify', logo: 'logos/spo.png', categoria: 'Música', precio: 130, tipoCobro: 'por perfil', duracion: '3 meses', capacidad: 'Cupo 5' },
-    { nombre: 'Canva Pro', logo: 'logos/canva.png', categoria: 'Diseño', precio: 30, tipoCobro: 'por link', duracion: '1 mes', capacidad: 'Acceso por invitación' },
-  ];
+  plataformas: readonly Plataforma[] = [];
+  seleccionada = signal<Plataforma | null>(null);
+  grupoSolicitudId = 0;
 
-  seleccionada = signal<Plataforma | null>(this.plataformas[0]);
+  constructor(
+    private conexiones: Conexiones,
+    private router: Router,
+  ) {
+    this.plataformas = this.conexiones.obtenerPlataformas();
+    const plataforma = this.conexiones.obtenerPlataformaSeleccionada();
+    this.seleccionada.set(plataforma ?? this.plataformas[0] ?? null);
+    this.grupoSolicitudId = this.gruposDisponiblesParaSeleccion[0]?.id ?? 0;
+  }
+
+  get categorias(): string[] {
+    return ['Todos', ...this.conexiones.obtenerCategoriasPlataforma()];
+  }
 
   plataformasFiltradas = computed(() => {
     const categoria = this.categoriaActiva();
@@ -60,6 +51,20 @@ export class Inicio {
 
   seleccionar(p: Plataforma) {
     this.seleccionada.set(p);
+    this.conexiones.seleccionarPlataforma(p.id);
+    this.grupoSolicitudId = this.gruposDisponiblesParaSeleccion[0]?.id ?? 0;
+  }
+
+  get esCliente(): boolean {
+    return this.conexiones.esClienteActivo();
+  }
+
+  get gruposDisponiblesParaSeleccion(): GrupoResumen[] {
+    const plataforma = this.conexiones.obtenerPlataformaSeleccionada();
+    return plataforma
+      ? this.conexiones.obtenerGruposDisponiblesParaSolicitud()
+          .filter(grupo => grupo.plataformaId === plataforma.id)
+      : [];
   }
 
   actualizarBusqueda(event: Event) {
@@ -74,18 +79,43 @@ export class Inicio {
       this.inputBusqueda()?.nativeElement.focus();
     }
   }
-  constructor(
-  private conexiones: Conexiones,
-  private router: Router
-) {}
+  solicitarUnirme(): void {
+    if (!this.conexiones.esClienteActivo()) {
+      if (this.conexiones.esAdministradorActivo()) {
+        alert('Solo los clientes pueden solicitar unirse a grupos.');
+        return;
+      }
+      alert('Inicia sesión como cliente para solicitar unirte a un grupo.');
+      this.router.navigate(['/inicio-sesion']);
+      return;
+    }
 
-irAGrupos() {
-  const plataforma = this.seleccionada();
+    const plataforma = this.conexiones.obtenerPlataformaSeleccionada();
+    if (!plataforma) return;
 
-  if (!plataforma) return;
+    const grupo = this.gruposDisponiblesParaSeleccion.find(item => item.id === this.grupoSolicitudId)
+      ?? this.gruposDisponiblesParaSeleccion[0];
+    if (!grupo) {
+      alert('No hay grupos disponibles de esta plataforma.');
+      return;
+    }
 
-  this.conexiones.publicarPlataforma(plataforma.nombre);
+    const mensaje = window.prompt('Escribe un mensaje para el administrador:', 'Me gustaría unirme a este grupo.');
+    if (mensaje === null) return;
 
-  this.router.navigate(['/grupos']);
-}
+    const error = this.conexiones.validarSolicitud(grupo.id, mensaje);
+    if (error) {
+      alert(error);
+      return;
+    }
+
+    const solicitud = this.conexiones.crearSolicitud(grupo.id, mensaje);
+    if (!solicitud) {
+      alert('No se pudo registrar la solicitud.');
+      return;
+    }
+
+    alert('Solicitud enviada correctamente al administrador de ' + grupo.nombre + '.');
+    this.grupoSolicitudId = this.gruposDisponiblesParaSeleccion[0]?.id ?? 0;
+  }
 }

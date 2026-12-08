@@ -3,6 +3,7 @@ import { Component } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
+import { Conexiones, Usuario } from '../../services/conexiones';
 
 @Component({
   selector: 'app-registro',
@@ -13,7 +14,11 @@ import { RouterLink } from '@angular/router';
 })
 export class Registro {
 
-  usuariosRegistrados: any[] = [];
+  constructor(private conexiones: Conexiones) {}
+
+  get usuariosRegistrados(): readonly Usuario[] {
+    return this.conexiones.obtenerUsuarios();
+  }
 
   nombre: string = '';
   correo: string = '';
@@ -52,17 +57,20 @@ export class Registro {
 
     } else {
 
-      this.usuariosRegistrados.push({
+      const agregado = this.conexiones.registrarUsuario({
         nombre: this.nombre,
         correo: this.correo,
         contrasena: this.contrasena,
-        rol: 'usuario'
       });
+
+      if (!agregado) {
+        this.mensaje = 'Ese correo ya está registrado.';
+        this.registroCorrecto = false;
+        return;
+      }
 
       this.mensaje = '¡Registro completado correctamente!';
       this.registroCorrecto = true;
-
-      console.log(this.usuariosRegistrados);
 
     }
 

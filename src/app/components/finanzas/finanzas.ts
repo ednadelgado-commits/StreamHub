@@ -1,18 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Conexiones } from '../../services/conexiones';
-
-interface Movimiento {
-  id: number;
-  servicio: string;
-  grupo: string;
-  concepto: string;
-  tipo: 'Ingreso' | 'Gasto';
-  monto: number;
-  metodo: string;
-  fecha: string;
-  estado: 'Completado' | 'Pendiente';
-}
+import { Router } from '@angular/router';
+import { Conexiones, GrupoResumen, MovimientoFinanciero } from '../../services/conexiones';
 
 @Component({
   selector: 'app-finanzas',
@@ -34,19 +23,41 @@ export class Finanzas implements OnInit {
   fecha = '';
   estado = '';
 
-  servicios = ['Netflix', 'Disney+', 'Max', 'Prime Video', 'Spotify', 'Otro'];
-  movimientos: Movimiento[] = [];
-  demostracion: Movimiento[] = [];
+  demostracion: MovimientoFinanciero[] = [];
   vistaDemo = false;
   mesSeleccionado = this.fechaActual().slice(0, 7);
   filtro = 'Todos';
+  accesoPermitido = false;
 
-  constructor(private conexiones: Conexiones) {}
+  constructor(private conexiones: Conexiones, private router: Router) {}
 
   ngOnInit() {
-    this.conexiones.publicarServiciosFinanzas(this.servicios);
-    this.cargar();
+    if (!this.conexiones.haySesion()) {
+      this.router.navigate(['/inicio-sesion']);
+      return;
+    }
+    this.accesoPermitido = true;
     this.crearDemostracion();
+  }
+
+  get esCliente(): boolean {
+    return this.conexiones.esClienteActivo();
+  }
+
+  get servicios(): string[] {
+    return this.conexiones.obtenerServiciosFinanzas();
+  }
+
+  get movimientos(): readonly MovimientoFinanciero[] {
+    return this.conexiones.obtenerMovimientos();
+  }
+
+  get grupos(): GrupoResumen[] {
+    return this.conexiones.obtenerGruposResumen();
+  }
+
+  get grupoSeleccionado(): string {
+    return this.grupos.find(grupo => grupo.nombre.toLowerCase() === this.grupo.trim().toLowerCase())?.nombre ?? this.grupo;
   }
 
   fechaActual(): string {
@@ -81,6 +92,7 @@ export class Finanzas implements OnInit {
   }
 
   abrirFormulario() {
+    if (!this.conexiones.esClienteActivo()) return;
     this.mostrarFormulario = true;
     this.enviado = false;
     this.limpiarFormulario();
@@ -117,20 +129,26 @@ export class Finanzas implements OnInit {
       return;
     }
 
-    const movimiento: Movimiento = {
-      id: Date.now(),
+    const grupoEncontrado = this.grupos.find(grupo =>
+      grupo.nombre.toLowerCase() === this.grupo.trim().toLowerCase(),
+    );
+    const movimiento = this.conexiones.agregarMovimiento({
+      grupoId: grupoEncontrado?.id ?? null,
+      grupo: grupoEncontrado ? undefined : this.grupo.trim() || undefined,
       servicio: nombreServicio,
-      grupo: this.grupo.trim(),
       concepto: this.concepto.trim(),
       tipo: this.tipo,
       monto: this.monto,
       metodo: this.metodo,
       fecha: this.fecha,
       estado: this.estado
-    };
+    });
 
-    this.movimientos.unshift(movimiento);
-    this.guardar();
+    if (!movimiento) {
+      alert('Inicia sesión para registrar un movimiento.');
+      return;
+    }
+
     this.vistaDemo = false; // El registro verdadero nunca se mezcla con la demo
     this.mesSeleccionado = movimiento.fecha.slice(0, 7);
     this.filtro = 'Todos';
@@ -139,47 +157,22 @@ export class Finanzas implements OnInit {
     this.limpiarFormulario();
   }
 
-  guardar() {
-    if (typeof window !== 'undefined') {
-      localStorage.setItem('streamhub_movimientos', JSON.stringify(this.movimientos));
+  nombreGrupoMovimiento(movimiento: MovimientoFinanciero): string {
+    if (movimiento.grupoId !== undefined && movimiento.grupoId !== null) {
+      return this.grupos.find(grupo => grupo.id === movimiento.grupoId)?.nombre ?? 'Grupo no disponible';
     }
+    return movimiento.grupo || 'Sin grupo';
   }
 
-  cargar() {
-    if (typeof window === 'undefined') return;
-    try {
-      const contenido = localStorage.getItem('streamhub_movimientos');
-      if (!contenido) return;
-      const lista = JSON.parse(contenido);
-      if (Array.isArray(lista)) {
-        this.movimientos = lista
-          .filter(item => item && typeof item.servicio === 'string' && Number(item.monto) > 0)
-          .map(item => ({
-            id: Number(item.id) || Date.now(),
-            servicio: String(item.servicio),
-            grupo: String(item.grupo || ''),
-            concepto: String(item.concepto || 'Aportación'),
-            tipo: item.tipo === 'Ingreso' ? 'Ingreso' : 'Gasto',
-            monto: Number(item.monto),
-            metodo: String(item.metodo || 'No indicado'),
-            fecha: String(item.fecha || ''),
-            estado: item.estado === 'Pendiente' ? 'Pendiente' : 'Completado'
-          }));
-      }
-    } catch {
-      this.movimientos = [];
-    }
-  }
-
-  get registros() {
+  get registros(): readonly MovimientoFinanciero[] {
     return this.vistaDemo ? this.demostracion : this.movimientos;
   }
 
-  get registrosDelMes() {
+  get registrosDelMes(): MovimientoFinanciero[] {
     return this.registros.filter(m => m.fecha.startsWith(this.mesSeleccionado));
   }
 
-  get historial() {
+  get historial(): MovimientoFinanciero[] {
     return this.registrosDelMes.filter(m =>
       this.filtro === 'Todos' || m.tipo === this.filtro || m.estado === this.filtro
     );
@@ -201,7 +194,7 @@ export class Finanzas implements OnInit {
     return this.ingresos - this.gastos;
   }
 
-  get pendientes() {
+  get pendientes(): MovimientoFinanciero[] {
     return this.registrosDelMes
       .filter(m => m.estado === 'Pendiente')
       .sort((a, b) => a.fecha.localeCompare(b.fecha));
@@ -259,7 +252,7 @@ export class Finanzas implements OnInit {
     const saldos: { grupo: string; servicio: string; monto: number; color: string; porcentaje: number }[] = [];
     for (const mov of this.registrosDelMes) {
       if (mov.tipo !== 'Ingreso' || mov.estado !== 'Completado') continue;
-      const nombre = mov.grupo || 'Sin grupo';
+      const nombre = this.nombreGrupoMovimiento(mov);
       let encontrado = saldos.find(s => s.grupo === nombre && s.servicio === mov.servicio);
       if (!encontrado) {
         encontrado = { grupo: nombre, servicio: mov.servicio, monto: 0, color: this.colorServicio(mov.servicio), porcentaje: 0 };
