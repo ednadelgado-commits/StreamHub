@@ -1,29 +1,55 @@
 
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { Router, RouterLink } from '@angular/router';
+import { Conexiones } from '../../services/conexiones';
 
 @Component({
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, RouterLink],
   selector: 'app-perfil',
   styleUrl: './perfil.css',
   templateUrl: './perfil.html',
 })
-export class Perfil {
+export class Perfil implements OnInit {
+
+  serviciosFinanzas: string[];
+  accesoPermitido = false;
+
+  constructor(private conexiones: Conexiones, private router: Router) {
+    this.serviciosFinanzas = this.conexiones.obtenerServiciosFinanzas();
+  }
+
+  ngOnInit(): void {
+    if (!this.conexiones.esClienteActivo()) {
+      this.router.navigate([this.conexiones.esAdministradorActivo() ? '/administrador' : '/inicio-sesion']);
+      return;
+    }
+    this.accesoPermitido = true;
+    this.actualizarDatosUsuario();
+  }
 
   titulo = 'Perfil';
 
   mostrarinfo = false;
   editar = false;
 
-  nombre: string = 'Carlos Mendoza';
-  correo: string = 'carlos.mendoza@email.com';
+  nombre: string = '';
+  correo: string = '';
 
   nuevoNombre: string = '';
   nuevoCorreo: string = '';
 
   mensaje: string = '';
+
+  actualizarDatosUsuario(): void {
+    const usuario = this.conexiones.obtenerUsuarioActivo();
+    if (usuario) {
+      this.nombre = usuario.nombre;
+      this.correo = usuario.correo;
+    }
+  }
 
   editarPerfil() {
 
@@ -43,8 +69,13 @@ export class Perfil {
 
     } else {
 
-      this.nombre = this.nuevoNombre;
-      this.correo = this.nuevoCorreo;
+      const actualizado = this.conexiones.actualizarUsuarioActivo(this.nuevoNombre, this.nuevoCorreo);
+      if (!actualizado) {
+        this.mensaje = 'Ese correo ya está registrado.';
+        return;
+      }
+
+      this.actualizarDatosUsuario();
 
       this.editar = false;
       this.mensaje = 'Perfil actualizado correctamente.';

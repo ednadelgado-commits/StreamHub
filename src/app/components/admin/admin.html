@@ -1,84 +1,99 @@
-<section class="min-h-screen bg-slate-950 text-slate-100 p-8">
+@if (accesoPermitido) {
+<div class="mb-8 border-b border-slate-800 pb-6">
+  <span class="mb-3 inline-block rounded-full border border-violet-500/40 bg-violet-500/20 px-3 py-1 text-xs font-medium uppercase tracking-wider text-violet-300">
+    Administración
+  </span>
 
-  <p class="text-sm font-bold tracking-widest text-cyan-400">MÓDULO 06 · ADMINISTRACIÓN</p>
-  <h1 class="text-4xl font-bold mt-2">{{ titulo }}</h1> <!--interpolacion-->
-  <p class="text-slate-400 mt-2">Vista general del uso de la plataforma y sus grupos.</p>
+  <h1 class="text-4xl font-bold tracking-tight text-white">
+    {{ titulo }}
+  </h1>
 
-  <!-- Evento + @if -->
-  <button class="mt-4 px-4 py-2 rounded-full border border-amber-400 text-amber-300"
-          (click)="mostrarinfo = !mostrarinfo"> <!--evento click-->
-    {{ mostrarinfo ? 'Ocultar' : 'Mostrar' }} información de ejemplo
-  </button>  <!--lo que hace mostrarinfo = !mostrarinfo: invierte el valor (false pasa a true, y al revés) -->
+  <p class="mt-2 max-w-2xl text-base text-slate-400">
+    Vista general del uso de la plataforma y sus grupos.
+  </p>
+</div>
 
-  <!--directiva @if-->
-  <!--El párrafo solo existe en la página cuando mostrarinfo es true. Angular lo agrega o lo quita del DOM.-->
-  @if (mostrarinfo) {
-    <p class="mt-3 p-4 rounded-xl bg-slate-900 border border-slate-800 text-slate-300">
-      Estos datos son de demostración y no vienen de una base de datos.
-    </p>
-  }
+<!-- Evento + @if -->
+<button
+  class="px-5 py-2 rounded-full text-sm font-medium border transition-colors
+         bg-slate-900 border-slate-700 text-slate-200 hover:bg-slate-800"
+  (click)="mostrarinfo = !mostrarinfo">
+  {{ mostrarinfo ? 'Ocultar' : 'Mostrar' }} información
+</button>
 
-  <!-- Tarjetas con interpolación -->
-  <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-5 mt-8">
-    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6">
-      <p class="text-slate-400">Usuarios registrados</p>
-      <p class="text-4xl font-bold">{{ usuarios }}</p> <!--interpolacion-->
-    </div>
-    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6">
-      <p class="text-slate-400">Grupos activos</p>
-      <p class="text-4xl font-bold">{{ totalGrupos }}</p> <!--interpolacion-->
-    </div>
-    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6">
-      <p class="text-slate-400">Solicitudes pendientes</p>
-      <p class="text-4xl font-bold text-amber-300">{{ pendientes }}</p> <!--interpolacion-->
-    </div>
-    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6">
-      <p class="text-slate-400">Volumen mensual</p>
-      <p class="text-4xl font-bold">${{ volumen }}</p> <!--interpolacion-->
-    </div>
+@if (mostrarinfo) {
+  <p class="mt-3 text-slate-400">
+    Estas cifras corresponden a los registros actuales de la aplicación.
+  </p>
+}
+<div class="grid grid-cols-4 gap-2 mt-6 ">
+
+  <div class="bg-blue-950 p-8 border-2 border-purple-500 rounded-2xl">
+    <p class="text-sm text-white drop-shadow-[0_0_10px_rgba(167,139,250,0.9)]">Usuarios registrados</p>
+    <p class="mt-1 text-3xl font-bold text-green-400">{{ usuarios }}</p>
   </div>
 
-  <!-- Tabla con @for -->
-  <div class="bg-slate-900 border border-slate-800 rounded-2xl mt-8 overflow-hidden">
-    <div class="p-6">
-      <h2 class="text-xl font-bold">Actividad reciente</h2>
-      <p class="text-slate-400">Resumen de grupos y cuentas de prueba.</p>
+  <div class="bg-blue-950 p-8 border-2 border-purple-500 rounded-2xl">
+    <p class="text-sm text-white drop-shadow-[0_0_10px_rgba(167,139,250,0.9)]">Grupos activos</p>
+    <p class="mt-1 text-3xl font-bold text-green-400">{{ totalGrupos }}</p>
+  </div>
+
+  <div class="bg-blue-950 p-8 border-2 border-purple-500 rounded-2xl">
+    <p class="text-sm text-white drop-shadow-[0_0_10px_rgba(167,139,250,0.9)]">Solicitudes pendientes</p>
+    <p class="mt-1 text-3xl font-bold text-green-400">{{ pendientes }}</p>
+  </div>
+
+   <div class="bg-blue-950 p-8 border-2 border-purple-500 rounded-2xl">
+    <p class="text-sm text-white drop-shadow-[0_0_10px_rgba(167,139,250,0.9)]">Volumen mensual</p>
+    <p class="mt-1 text-3xl font-bold text-red-500">${{ volumen }}</p>
+  </div>
+
+</div>
+
+  <div class="mt-6">
+    <div class="p-6 rounded-2xl border border-indigo-500/50 bg-indigo-950/40">
+      <h2  class="text-xl font-semibold text-white drop-shadow-[0_0_10px_rgba(167,139,250,0.9)]">Actividad reciente</h2>
+      <p class="mt-1 text-sm text-slate-400">Resumen actual de grupos y cuentas de usuario.</p>
     </div>
 
-    <table class="w-full text-left">
-      <thead class="text-slate-400 text-sm">
-        <tr class="border-t border-slate-800">
-          <th class="p-4">GRUPO</th>
-          <th class="p-4">RESPONSABLE</th>
-          <th class="p-4">INTEGRANTES</th>
-          <th class="p-4">ESTADO</th>
-          <th class="p-4"></th>
+<div class="mt-6 overflow-hidden rounded-xl border-2 border-sky-500/50">
+  <table class="w-full text-left text-sm">
+    <thead class="bg-violet-600 text-xs uppercase tracking-wider text-white">
+      <tr>
+        <th class="px-5 py-4">Grupo</th>
+        <th class="px-5 py-4">Descripción</th>
+        <th class="px-5 py-4">Responsable</th>
+        <th class="px-5 py-4">Integrantes</th>
+        <th class="px-5 py-4">Estado</th>
+        <th class="px-5 py-4"></th>
+      </tr>
+    </thead>
+
+    <tbody class="divide-y divide-slate-800">
+      @for (g of listaGrupos; track g.id) {
+        <tr class="transition-colors hover:bg-violet-500/10">
+          <td class="px-5 py-4 font-semibold">{{ g.nombre }}</td>
+          <td class="px-5 py-4 text-slate-400">{{ g.plataforma }}</td>
+          <td class="px-5 py-4">{{ g.administrador }}</td>
+          <td class="px-5 py-4">{{ g.participantes }}</td>
+          <td class="px-5 py-4">
+            @if (g.estado === 'Activo') {
+              <span class="rounded-full bg-green-500/20 px-3 py-1 text-xs text-green-400">{{ g.estado }}</span>
+            } @else {
+              <span class="rounded-full bg-yellow-500/20 px-3 py-1 text-xs text-yellow-400">{{ g.estado }}</span>
+            }
+          </td>
+          <td class="px-5 py-4 text-right">
+            <button (click)="eliminar(g.id)" class="rounded-full border border-red-500/40 px-3 py-1 text-xs text-red-400 hover:bg-red-500/10">Eliminar</button>
+          </td>
         </tr>
-      </thead>
-      <tbody>
-        <!--Recorre listaGrupos y repite la fila una vez por cada grupo.-->
-        @for (g of listaGrupos; track g.nombre) {
-          <tr class="border-t border-slate-800">
-            <td class="p-4 font-semibold">{{ g.nombre }}</td>
-            <td class="p-4">{{ g.responsable }}</td>
-            <td class="p-4">{{ g.integrantes }}</td>
-            <td class="p-4">
-              <!--Decide el color de la etiqueta: si el estado es “Activo” la pone verde,
-              y si no (por ejemplo “Por completar”) la pone amarilla. === compara si son iguales.-->
-              @if (g.estado === 'Activo') {
-                <span class="px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-400 text-sm">{{ g.estado }}</span>
-              } @else {
-                <span class="px-3 py-1 rounded-full bg-amber-500/10 text-amber-300 text-sm">{{ g.estado }}</span>
-              }
-            </td>
-            <td class="p-4 text-right">
-              <!--Al dar clic llama al método eliminar del .ts y le pasa el nombre de esa fila.
-               La lista se actualiza y la fila desaparece sola.-->
-              <button class="text-rose-400 hover:text-rose-300" (click)="eliminar(g.nombre)">Eliminar</button>
-            </td>
-          </tr>
-        }
-      </tbody>
-    </table>
+      } @empty {
+        <tr>
+          <td colspan="6" class="px-5 py-6 text-center text-slate-400">No hay grupos registrados.</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>
   </div>
-</section>
+}

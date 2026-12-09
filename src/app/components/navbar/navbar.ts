@@ -1,6 +1,7 @@
 
 import { Component } from '@angular/core';
-import { RouterLink, RouterLinkActive } from '@angular/router';
+import { Router, RouterLink, RouterLinkActive } from '@angular/router';
+import { Conexiones } from '../../services/conexiones';
 
 @Component({
   selector: 'app-navbar',
@@ -9,4 +10,23 @@ import { RouterLink, RouterLinkActive } from '@angular/router';
   templateUrl: './navbar.html',
   styleUrl: './navbar.css',
 })
-export class Navbar {}
+export class Navbar {
+  constructor(private conexiones: Conexiones, private router: Router) {}
+
+  get usuarioActivo() {
+    return this.conexiones.obtenerUsuarioActivo();
+  }
+
+  get esCliente(): boolean {
+    return this.conexiones.esClienteActivo();
+  }
+
+  get esAdministrador(): boolean {
+    return this.conexiones.esAdministradorActivo();
+  }
+
+  cerrarSesion(): void {
+    this.conexiones.cerrarSesion();
+    this.router.navigate(['/']);
+  }
+}
