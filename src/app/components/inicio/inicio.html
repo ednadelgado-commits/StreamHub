@@ -1,4 +1,3 @@
-
 <section class="catalogo min-h-screen px-4 py-8 text-white sm:px-6 lg:px-10">
 
   <div class="mx-auto max-w-7xl">
@@ -7,9 +6,6 @@
     <header class="mb-8 flex flex-col gap-5 border-b border-white/10 pb-6 lg:flex-row lg:items-end lg:justify-between">
 
       <div>
-        <span class="rounded-full bg-indigo-500/20 px-3 py-1 text-xs text-indigo-300">
-          Nuestro catálogo
-        </span>
 
         <h1 class="mt-4 text-3xl font-bold sm:text-4xl">
           Catálogo Stream Hub
@@ -83,7 +79,7 @@
 
               </div>
 
-              <span class="rounded-full bg-indigo-500/20 px-2 py-1 text-xs text-indigo-300">
+              <span class="rounded-full bg-fuchsia-950   /20 px-2 py-1 text-xs text-indigo-300">
                 {{ p.duracion }}
               </span>
 
@@ -190,7 +186,7 @@
 
             </div>
 
-            <dl class="mt-4 space-y-3 text-sm">
+            <dl class="mt-5 space-y-4 text-sm">
 
               <div class="flex justify-between rounded-lg bg-white/5 p-3">
                 <dt class="text-slate-400">Capacidad</dt>
@@ -211,12 +207,21 @@
 
             </dl>
 <!-- BOTON DE SOLICITAR LA PLATAFORMA SELECCIONADA -->
+<<<<<<< Updated upstream
             <a
               routerLink="/grupos"
               class="mt-5 block w-full rounded-lg bg-indigo-600 px-4 py-3 text-center text-sm font-bold hover:bg-indigo-500">
               Solicitar {{ actual.nombre }}
             </a>
 
+=======
+          <button (click)="irAGrupos()"
+            class="mt-5 rounded-xl bg-violet-800 hover:bg-violet-400
+                  text-white font-bold text-lg py-3 px-6
+                  border border-violet-700 transition-all">
+                        Solicitar {{ seleccionada()?.nombre }}
+                      </button>
+>>>>>>> Stashed changes
           </div>
 
         }
